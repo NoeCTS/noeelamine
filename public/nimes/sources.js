@@ -4,7 +4,7 @@
   const DATA = window.NIMES_SOURCES_DATA;
   const DRAWINGS = window.NIMES_DRAWINGS || [];
   const DRAWINGS_NOTE = window.NIMES_DRAWINGS_NOTE ||
-    "Dessins de travail réalisés par IA lors de la construction et du contrôle du modèle 3D, et non des relevés d’archéologues.";
+    "Dessins de travail faits pour construire et contrôler le modèle 3D. Ce ne sont pas des relevés d’archéologues.";
   if (!DATA) return;
 
   const GRANGENT = DATA.grangentGroup;
@@ -386,7 +386,7 @@
               ? `<a class="source-lic-link" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.author)}, ${esc(c.licence)}</a>`
               : `<span>${esc(c.author)}, ${esc(c.licence)}</span>`
             ).join("<br>")
-          : `<span class="source-tag-3d">Dessin de travail (IA)</span>`;
+          : `<span class="source-tag-3d">Dessin de travail</span>`;
         parts.push(`
           <li class="source-row">
             <span class="source-year">2026</span>
@@ -394,7 +394,7 @@
               <div>${esc(d.title)}</div>
               <button type="button" class="source-group-toggle" data-row-drawing="${esc(d.id)}">Voir le dessin</button>
             </div>
-            <div class="source-author-col">Dessin de travail (IA) — ${esc(d.folderLabel)}</div>
+            <div class="source-author-col">Dessin de travail — ${esc(d.folderLabel)}</div>
             <div class="source-lic-col">${licHtml}</div>
           </li>
         `);

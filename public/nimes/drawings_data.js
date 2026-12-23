@@ -1,4 +1,4 @@
-window.NIMES_DRAWINGS_NOTE = "Dessins de travail réalisés par IA lors de la construction et du contrôle du modèle 3D, et non des relevés d’archéologues.";
+window.NIMES_DRAWINGS_NOTE = "Dessins de travail faits pour construire et contrôler le modèle 3D. Ce ne sont pas des relevés d’archéologues.";
 window.NIMES_DRAWINGS = [
  {
   "id": "1_amphitheatre/01_ortho_aligned_major_axis",

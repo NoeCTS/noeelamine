@@ -5,7 +5,7 @@
   const ALL_SHOTS = window.NIMES_SHOTS || {};
   const ALL_DRAWINGS = window.NIMES_DRAWINGS || [];
   const DRAWINGS_NOTE = window.NIMES_DRAWINGS_NOTE ||
-    "Dessins de travail réalisés par IA lors de la construction et du contrôle du modèle 3D, et non des relevés d’archéologues.";
+    "Dessins de travail faits pour construire et contrôler le modèle 3D. Ce ne sont pas des relevés d’archéologues.";
 
   const root = document.getElementById("monumentApp");
   const monId = document.body.getAttribute("data-monument-id");
