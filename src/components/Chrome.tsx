@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { usePage } from "@/lib/usePage";
 import { NEWEST, publicFrames } from "@/data/frames";
 import { AsciiName } from "./AsciiName";
 
@@ -29,7 +30,7 @@ const NAV = [
  * other page. One source, so the two can never drift apart.
  */
 export function SiteNav({ scale = "foot" }: { scale?: "foot" | "main" }) {
-  const { pathname } = useLocation();
+  const pathname = usePage();
   const main = scale === "main";
   // On the landing page the list is a place to go next, so the row that points
   // back at where you already are is dropped rather than shown as current.

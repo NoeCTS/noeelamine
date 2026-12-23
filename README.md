@@ -41,6 +41,7 @@ Typekit and cannot be. Motion is held behind `prefers-reduced-motion` throughout
 
 ## Deploying
 
-`npm run build` produces a static `dist/`. Any static host will serve it, but it
-needs a SPA fallback — every unknown path should return `index.html`, or direct
-links to routes like `/photography` will 404.
+Every push to `main` publishes the site to GitHub Pages
+(`.github/workflows/pages.yml`). `scripts/static-routes.mjs` gives each route its
+own `index.html` after the build, so direct links to `/photography` and the
+others work without a fallback server.

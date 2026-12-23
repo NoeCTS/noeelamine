@@ -7,7 +7,7 @@ const app = readFileSync("src/App.tsx", "utf8");
 const routes = [...app.matchAll(/<Route path="\/([^"*]+)"/g)].map((m) => m[1].replace(/\/$/, ""));
 
 for (const route of new Set(routes)) {
-  if (route.includes(".") || existsSync(`dist/${route}/index.html`)) continue; // /index.txt is a file name; /nimes has its own pages
+  if (existsSync(`dist/${route}/index.html`)) continue; // /nimes has its own pages
   mkdirSync(`dist/${route}`, { recursive: true });
   copyFileSync("dist/index.html", `dist/${route}/index.html`);
 }

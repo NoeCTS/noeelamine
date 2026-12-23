@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { usePage } from "@/lib/usePage";
 import { useEffect } from "react";
 import { Grain, DotScreen } from "@/components/Texture";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -70,13 +71,13 @@ const ZONES = ["/google", "/aube", "/betteride", "/nothing", "/berlin", "/swiss"
 const QUIET = ["/photography", "/graphic-design", "/archive"];
 
 function Theme() {
-  const { pathname } = useLocation();
+  const pathname = usePage();
   if (ZONES.includes(pathname)) return null;
   return <ThemeToggle />;
 }
 
 function Texture() {
-  const { pathname } = useLocation();
+  const pathname = usePage();
   const quiet = QUIET.includes(pathname);
 
   useEffect(() => {
