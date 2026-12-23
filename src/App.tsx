@@ -17,6 +17,13 @@ import Nothing from "@/pages/Nothing";
 import Berlin from "@/pages/Berlin";
 import NotFound from "@/pages/NotFound";
 
+function NimesRedirect() {
+  useEffect(() => {
+    window.location.replace("/nimes/index.html");
+  }, []);
+  return null;
+}
+
 function ScrollTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
@@ -108,6 +115,8 @@ export default function App() {
         <Route path="/betteride" element={<Betteride />} />
         <Route path="/nothing" element={<Nothing />} />
         <Route path="/berlin" element={<Berlin />} />
+        <Route path="/nimes" element={<NimesRedirect />} />
+        <Route path="/nimes/" element={<NimesRedirect />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

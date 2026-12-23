@@ -1,0 +1,1944 @@
+/* Poster-scale stylesheet for Nîmes en l'an 150
+   Four colours only: red #b3211e, bone #f4efe6, ink #120d0a, deep red #6d0d11.
+   One display & reading font: NimesArcade (compiled locally from direction/brand/arcade.py).
+   Archivo stays ONLY in the quiet credits line and source licence line.
+*/
+@font-face {
+  font-family: "NimesArcade";
+  src:
+    url("assets/fonts/NimesArcade.woff2") format("woff2"),
+    url("assets/fonts/NimesArcade.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Archivo";
+  src: url("assets/fonts/Archivo.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --red: #b3211e;
+  --deep: #6d0d11;
+  --bone: #f4efe6;
+  --ink: #120d0a;
+  --arcade: "NimesArcade", sans-serif;
+  --plain: "Archivo", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  background: var(--red);
+  color: var(--bone);
+  font-family: var(--arcade);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bone);
+  outline-offset: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 200;
+  background: var(--ink);
+  color: var(--bone);
+  padding: 12px 18px;
+  font-size: 16px;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* =========================================================================
+   1 & 2. OPENING (Desktop untouched + Fix 1 & stone arches on phone 390x844)
+   ========================================================================= */
+.scroll-runway {
+  position: relative;
+  width: 100%;
+  height: 390svh;
+  z-index: 1;
+  background: var(--red);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--red);
+}
+
+.scene-arenes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  background: var(--bone);
+}
+
+.arenes-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.sky-title-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 46%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5.5svh 5vw 0;
+  pointer-events: none;
+}
+
+.sky-title-svg {
+  display: block;
+  width: min(44vw, 640px);
+  max-width: 100%;
+  max-height: 36svh;
+  height: auto;
+}
+
+.scene-sheet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.sheet-svg,
+.hint-wrap,
+.hint-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.hint-mob-svg {
+  display: none;
+}
+
+.is-portrait-open .hint-desk-svg {
+  display: none;
+}
+
+.is-portrait-open .hint-mob-svg {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: 32px;
+  transform: translateX(-50%);
+  height: 22px;
+  width: auto;
+  pointer-events: none;
+}
+
+.is-portrait-open .still-artwork .arenes-photo {
+  transform-origin: center bottom;
+  transform: scale(1.38);
+}
+
+/* =========================================================================
+   3. LE FILM (Full-screen AD 150 spring still, zero black band, 2 words only)
+   ========================================================================= */
+.film-poster {
+  position: relative;
+  z-index: 4;
+  margin-top: -100svh;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.film-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 46%;
+}
+
+.film-copy {
+  position: absolute;
+  top: clamp(28px, 4.2svh, 52px);
+  right: 4vw;
+  text-align: right;
+  z-index: 2;
+  color: var(--ink);
+}
+
+.film-heading {
+  margin: 0;
+  font-size: clamp(44px, 5.8vw, 88px);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.film-bientot {
+  margin: clamp(12px, 1.8svh, 24px) 0 0;
+  font-size: clamp(18px, 2.2vw, 34px);
+  line-height: 1.2;
+}
+
+/* =========================================================================
+   4. LES ARCHIVES (Full-screen red poster: giant heading + 5 tall arches)
+   ========================================================================= */
+.archives-poster {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  min-height: 100svh;
+  background: var(--red);
+  color: var(--bone);
+  overflow: hidden;
+}
+
+.archives-poster.no-film {
+  margin-top: -100svh;
+}
+
+.archives-stage {
+  width: 100%;
+  height: 100svh;
+  padding: 2.8vw 4vw 5svh;
+  display: flex;
+  flex-direction: column;
+  will-change: transform, opacity;
+}
+
+.archives-banner {
+  margin: 0;
+  width: 100%;
+  font-weight: 400;
+  font-size: 9.4vw;
+  line-height: 1.05;
+  white-space: nowrap;
+  color: var(--bone);
+  flex-shrink: 0;
+}
+
+.arch-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.75vw;
+  margin-top: 4.4vw;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.arch-item {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--bone);
+  text-decoration: none;
+}
+
+.arch-item:focus-visible {
+  outline: 3px solid var(--bone);
+  outline-offset: 6px;
+}
+
+.arch-win {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+  background: var(--deep);
+  display: block;
+}
+
+.arch-win img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.arch-item:hover .arch-win img,
+.arch-item:focus-visible .arch-win img {
+  transform: scale(1.07);
+}
+
+.arch-name {
+  display: block;
+  flex-shrink: 0;
+  /* One empty line of space between arch and name; ~25% larger names */
+  margin-top: 2vw;
+  font-size: clamp(16px, 1.33vw, 21px);
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--bone);
+}
+
+.arch-kind {
+  display: block;
+  flex-shrink: 0;
+  margin-top: 0.5vw;
+  font-size: clamp(12px, 0.96vw, 15px);
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--bone);
+}
+
+/* Expanding arch transition portal (rAF-driven true semicircular arch) */
+.arch-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow: hidden;
+  background: var(--bone);
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+.arch-portal img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* =========================================================================
+   5. QUIET CREDITS & DEDICATION
+   ========================================================================= */
+.poster-footer {
+  position: relative;
+  z-index: 5;
+  background: var(--deep);
+  color: var(--bone);
+}
+
+.credits-bar {
+  padding: 40px 4vw 24px;
+  font-family: var(--plain);
+  font-size: 14px;
+  line-height: 1.6;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px 32px;
+}
+
+.credits-bar p {
+  margin: 0;
+  max-width: 74ch;
+}
+
+.credits-sources-link {
+  font-family: var(--arcade);
+  font-size: 15px;
+  color: var(--bone);
+  border-bottom: 2px solid var(--bone);
+  padding-bottom: 3px;
+  white-space: nowrap;
+}
+
+.dedication-screen {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.dedication-text {
+  margin: 0;
+  font-family: var(--plain);
+  font-size: clamp(18px, 2vw, 24px);
+  color: var(--bone);
+}
+
+/* =========================================================================
+   MONUMENT PAGES (4 pure poster parts: Hero -> History -> Sources -> Suivant)
+   ========================================================================= */
+body.monument-poster-page {
+  background: var(--red);
+  color: var(--bone);
+}
+
+/* Part 1: Full-screen hero */
+.mon-hero {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.mon-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.mon-hero-title {
+  position: absolute;
+  top: clamp(32px, 5.5svh, 68px);
+  left: 4vw;
+  z-index: 2;
+  margin: 0;
+  font-weight: 400;
+  pointer-events: none;
+}
+
+.mon-hero-title.align-right {
+  left: auto;
+  right: 6vw;
+  text-align: right;
+}
+
+.mon-hero-title.tone-ink {
+  color: var(--ink);
+}
+
+.mon-hero-title.tone-bone {
+  color: var(--bone);
+}
+
+.mon-line-1 {
+  display: block;
+  font-size: var(--word-desk, 5.2vw);
+  line-height: 1;
+}
+
+.mon-line-2 {
+  display: block;
+  margin-top: 0.42em;
+  font-size: var(--word-desk, 5.4vw);
+  line-height: 1;
+}
+
+.mon-line-2.has-lower-accent {
+  margin-top: 0.58em;
+}
+
+.mon-line-2.is-single-line {
+  margin-top: 0;
+}
+
+.mon-era {
+  display: block;
+  margin-top: clamp(16px, 1.8vw, 28px);
+  font-size: clamp(18px, 2.2vw, 34px);
+  line-height: 1.2;
+}
+
+/* Red-ground poster title hero (Maison Carrée: bone on red, generous accent gap) */
+.mon-hero-red {
+  position: relative;
+  width: 100%;
+  background: var(--red);
+  color: var(--bone);
+  padding: clamp(24px, 3vw, 44px) 4vw clamp(36px, 4.2vw, 60px);
+}
+
+.mon-red-close {
+  display: inline-block;
+  margin-bottom: clamp(24px, 3vw, 44px);
+  font-family: var(--arcade);
+  font-size: clamp(15px, 1.5vw, 22px);
+  line-height: 1.1;
+  color: var(--bone);
+}
+
+.mon-red-close:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.mon-red-title {
+  margin: 0;
+  font-weight: 400;
+  color: var(--bone);
+}
+
+.mon-red-line-1,
+.mon-red-line-2 {
+  display: block;
+  font-size: clamp(54px, 12.6vw, 220px);
+  line-height: 1;
+}
+
+.mon-red-line-2 {
+  margin-top: 0.42em;
+}
+
+.mon-red-line-2.has-lower-accent {
+  margin-top: 0.58em;
+}
+
+.mon-red-era {
+  display: block;
+  margin-top: clamp(22px, 2.4vw, 38px);
+  font-size: clamp(18px, 2.2vw, 34px);
+  line-height: 1.2;
+}
+
+.mon-close {
+  position: absolute;
+  left: 4vw;
+  bottom: clamp(22px, 3.2svh, 40px);
+  z-index: 3;
+  display: inline-block;
+  padding: 10px 0 4px;
+  font-size: clamp(16px, 1.75vw, 26px);
+  line-height: 1.1;
+}
+
+.mon-close.tone-ink {
+  color: var(--ink);
+}
+
+.mon-close.tone-ink:focus-visible {
+  outline-color: var(--ink);
+}
+
+.mon-close.tone-bone {
+  color: var(--bone);
+}
+
+.mon-close:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+/* Part 2: Big 150 shots flow on red (1 full-width, 2 equal-height side-by-side...) */
+.mon-shots {
+  width: 100%;
+  background: var(--red);
+  color: var(--bone);
+  padding-top: 4vw;
+}
+
+.mon-shots.is-after-red-hero {
+  padding-top: 0;
+}
+
+.shot-row-wide {
+  margin: 0;
+  width: 100%;
+}
+
+.shot-row-pair {
+  display: flex;
+  gap: 4vw;
+  padding: 0 4vw;
+  align-items: flex-start;
+}
+
+.shot-pair-cell {
+  margin: 0;
+  min-width: 0;
+}
+
+.shot-btn {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  background: var(--deep);
+  display: block;
+  cursor: zoom-in;
+}
+
+.shot-btn:focus-visible {
+  outline: 3px solid var(--bone);
+  outline-offset: 4px;
+}
+
+.shot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shot-label {
+  display: block;
+  font-family: var(--arcade);
+  font-size: clamp(24px, 3.05vw, 52px);
+  line-height: 1.2;
+  color: var(--bone);
+  padding: clamp(14px, 1.4vw, 22px) 0 clamp(44px, 5.2vw, 80px);
+}
+
+.shot-row-wide .shot-label {
+  padding-left: 4vw;
+  padding-right: 4vw;
+}
+
+.shots-honesty {
+  margin: 0;
+  padding: 0 4vw clamp(44px, 5.2vw, 80px);
+  font-family: var(--plain);
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.5;
+  color: var(--bone);
+}
+
+/* Soft one-time rise on scroll (full colour always, no opacity fade) */
+html.has-shot-reveal .shot-item {
+  transform: translateY(22px);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.has-shot-reveal .shot-item.is-shown {
+  transform: none;
+}
+
+/* Fullscreen lightbox then/now stage (active ONLY inside #docLightbox when "aujourd'hui" is pressed) */
+.vue-stage-box {
+  position: relative;
+  width: min(100%, calc(72svh * var(--vue-ar, 1.6)));
+  aspect-ratio: var(--vue-ar, 1.6);
+  margin-inline: auto;
+  background: var(--ink);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.vue-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.vue-img-then {
+  clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
+}
+
+.vue-corner {
+  position: absolute;
+  top: clamp(10px, 1.2vw, 18px);
+  z-index: 3;
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--arcade);
+  font-size: clamp(13px, 1.25vw, 18px);
+  line-height: 1;
+  padding: 6px 10px;
+  pointer-events: none;
+}
+
+.vue-corner-left {
+  left: clamp(10px, 1.2vw, 18px);
+}
+
+.vue-corner-right {
+  right: clamp(10px, 1.2vw, 18px);
+}
+
+.vue-corner.is-hidden {
+  display: none;
+}
+
+.vue-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split, 50%);
+  width: 48px;
+  transform: translateX(-50%);
+  z-index: 4;
+  cursor: ew-resize;
+  touch-action: none;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.vue-divider:focus-visible {
+  outline: none;
+}
+
+.vue-divider:focus-visible .vue-divider-line {
+  width: 6px;
+  background: var(--red);
+  border-color: var(--bone);
+}
+
+.vue-divider-line {
+  display: block;
+  width: 4px;
+  height: 100%;
+  background: var(--bone);
+  border-left: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
+}
+
+.lightbox-nav-btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 4px 0 5px;
+  margin: 0;
+  color: var(--bone);
+  font-family: var(--arcade);
+  font-size: clamp(13px, 1.25vw, 18px);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.lightbox-nav-btn[hidden] {
+  display: none;
+}
+
+.lightbox-nav-btn:hover,
+.lightbox-nav-btn.is-active {
+  border-bottom-color: var(--bone);
+}
+
+/* Part 3: History on bone (3 big red figures + short facts in ink) */
+.mon-history {
+  width: 100%;
+  background: var(--bone);
+  color: var(--ink);
+  padding: clamp(56px, 8vw, 128px) 4vw clamp(64px, 9vw, 136px);
+}
+
+.history-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: clamp(42px, 6.2vw, 92px);
+}
+
+.history-row {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  gap: clamp(18px, 4vw, 60px);
+  align-items: start;
+}
+
+.history-num {
+  margin: 0;
+  color: var(--red);
+  font-size: clamp(36px, 4.85vw, 72px);
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.history-text {
+  margin: 0;
+  padding-top: 0.22em;
+  color: var(--ink);
+  font-size: clamp(16px, 2.05vw, 30px);
+  line-height: 1.6;
+}
+
+/* Part 3: Les sources on red (uncropped documents + fullscreen viewer + Toutes les sources) */
+.mon-sources {
+  width: 100%;
+  background: var(--red);
+  color: var(--bone);
+  padding: clamp(52px, 7vw, 108px) 4vw clamp(52px, 7vw, 104px);
+}
+
+.sources-banner {
+  margin: 0 0 clamp(32px, 4.8vw, 72px);
+  font-weight: 400;
+  font-size: 9.8vw;
+  line-height: 1.05;
+  white-space: nowrap;
+  color: var(--bone);
+}
+
+.docs-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 56px) 3vw;
+  align-items: start;
+}
+
+.docs-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 4.4vw, 64px);
+}
+
+.docs-wide-stack {
+  margin-top: clamp(32px, 4.4vw, 64px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 4.8vw, 72px);
+}
+
+.doc-btn {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  background: none;
+  color: var(--bone);
+  font-family: var(--arcade);
+  text-align: left;
+  cursor: pointer;
+  display: block;
+}
+
+.doc-btn:focus-visible {
+  outline: 3px solid var(--bone);
+  outline-offset: 6px;
+}
+
+.doc-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--deep);
+}
+
+.doc-year {
+  display: block;
+  margin-top: clamp(14px, 1.8vw, 26px);
+  font-size: clamp(20px, 2.8vw, 40px);
+  line-height: 1.15;
+  color: var(--bone);
+}
+
+.doc-author {
+  display: block;
+  margin-top: clamp(6px, 0.7vw, 12px);
+  font-size: clamp(13px, 1.4vw, 20px);
+  line-height: 1.3;
+  color: var(--bone);
+}
+
+.all-sources-wrap {
+  margin-top: clamp(44px, 6vw, 88px);
+}
+
+.all-sources-link {
+  display: inline-block;
+  font-size: clamp(18px, 2.4vw, 34px);
+  line-height: 1.25;
+  color: var(--bone);
+  border-bottom: 4px solid var(--bone);
+  padding-bottom: 6px;
+}
+
+.all-sources-link:hover {
+  opacity: 0.8;
+}
+
+/* Part 4: Dessins de travail on bone (AI working drawings: featured large + gallery) */
+.mon-drawings {
+  width: 100%;
+  background: var(--bone);
+  color: var(--ink);
+  padding: clamp(40px, 5vw, 72px) 4vw clamp(52px, 6.5vw, 96px);
+}
+
+.mon-drawings :focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+
+.drawings-banner {
+  margin: 0;
+  font-weight: 400;
+  font-size: 6.1vw;
+  line-height: 1.08;
+  white-space: nowrap;
+  color: var(--red);
+}
+
+.drawings-note {
+  margin: clamp(14px, 1.8vw, 24px) 0 clamp(24px, 3vw, 40px);
+  max-width: 72ch;
+  font-family: var(--plain);
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.drawings-featured {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(28px, 3.6vw, 48px);
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+
+.drawings-featured.is-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.drawing-feature {
+  margin: 0;
+}
+
+.drawing-img-btn,
+.drawing-thumb-btn {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  display: inline-block;
+  max-width: 100%;
+  text-align: left;
+}
+
+.drawing-feature-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 46svh;
+  border: 1px solid rgba(18, 13, 10, 0.22);
+  background: var(--bone);
+}
+
+.drawing-figcap {
+  margin-top: 12px;
+}
+
+.drawing-title {
+  margin: 0;
+  font-family: var(--plain);
+  font-size: clamp(17px, 1.3vw, 20px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.drawing-caption {
+  margin: 5px 0 0;
+  max-width: 76ch;
+  font-family: var(--plain);
+  font-size: 16px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+.drawing-credits {
+  margin: 7px 0 0;
+  font-family: var(--plain);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.drawing-credit-link {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+
+.drawing-credit-link:hover {
+  color: var(--deep);
+}
+
+.drawings-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 40px) clamp(18px, 2.2vw, 30px);
+  align-items: start;
+}
+
+.drawing-tile {
+  margin: 0;
+}
+
+.drawing-thumb-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 220px;
+  border: 1px solid rgba(18, 13, 10, 0.2);
+  background: var(--bone);
+}
+
+.drawing-tile-cap {
+  margin-top: 10px;
+}
+
+.drawing-tile-title {
+  margin: 0;
+  font-family: var(--plain);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+.drawing-tile-sub {
+  margin: 5px 0 0;
+  font-family: var(--plain);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.drawings-archive-wrap {
+  margin-top: clamp(36px, 4.8vw, 68px);
+}
+
+.drawings-archive-link {
+  display: inline-block;
+  font-family: var(--arcade);
+  font-size: clamp(16px, 2vw, 28px);
+  line-height: 1.25;
+  color: var(--red);
+  border-bottom: 3px solid var(--red);
+  padding-bottom: 5px;
+}
+
+.drawings-archive-link:hover {
+  color: var(--deep);
+  border-bottom-color: var(--deep);
+}
+
+/* Sources page drawings gallery view */
+.sources-drawings-wrap {
+  margin-top: clamp(28px, 3.6vw, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(44px, 5.5vw, 80px);
+}
+
+.sources-drawings-wrap[hidden] {
+  display: none;
+}
+
+.sources-group-heading {
+  margin: 0 0 clamp(18px, 2.4vw, 32px);
+  font-family: var(--arcade);
+  font-weight: 400;
+  font-size: clamp(22px, 3vw, 42px);
+  line-height: 1.25;
+  color: var(--red);
+}
+
+/* Part 5: Suivant + next monument with its arch */
+.mon-next {
+  display: grid;
+  grid-template-columns: 1fr 24vw;
+  gap: 4vw;
+  align-items: end;
+  width: 100%;
+  padding: clamp(36px, 4.5vw, 68px) 4vw 0;
+  background: var(--red);
+  color: var(--bone);
+  border-top: 6px solid var(--bone);
+  text-decoration: none;
+}
+
+.mon-next:focus-visible {
+  outline: 3px solid var(--bone);
+  outline-offset: -6px;
+}
+
+.mon-next-copy {
+  padding-bottom: clamp(36px, 5vw, 72px);
+}
+
+.mon-next-kicker {
+  display: block;
+  font-size: clamp(14px, 1.7vw, 24px);
+  line-height: 1.2;
+}
+
+.mon-next-name {
+  display: block;
+  margin-top: clamp(18px, 2.6vw, 38px);
+  font-size: clamp(34px, 5.8vw, 86px);
+  line-height: 1.58;
+}
+
+.mon-next-arch {
+  display: block;
+  width: 100%;
+  aspect-ratio: 24 / 31;
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+  background: var(--deep);
+}
+
+.mon-next-arch img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.mon-next:hover .mon-next-arch img {
+  transform: scale(1.07);
+}
+
+/* Full-screen source viewer lightbox (fills full free height/width; no box around Fermer on click) */
+.doc-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: var(--ink);
+  color: var(--bone);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 2.6vw, 34px) 4vw;
+  gap: 16px;
+  outline: none;
+}
+
+.doc-lightbox[hidden] {
+  display: none;
+}
+
+.lightbox-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  flex-shrink: 0;
+}
+
+.lightbox-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 24px;
+}
+
+.lightbox-nav[hidden],
+.lb-vue-mount[hidden],
+.lightbox-stage img[hidden] {
+  display: none;
+}
+
+.lb-vue-mount {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-close {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  color: var(--bone);
+  font-family: var(--arcade);
+  font-size: clamp(15px, 1.5vw, 22px);
+  cursor: pointer;
+}
+
+.lightbox-close:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.lightbox-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.lightbox-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px 32px;
+  padding-top: 12px;
+  border-top: 2px solid var(--bone);
+  flex-shrink: 0;
+}
+
+.lightbox-copy {
+  flex: 1 1 560px;
+  min-width: 0;
+}
+
+.lightbox-title {
+  margin: 0;
+  font-size: clamp(16px, 1.8vw, 26px);
+  line-height: 1.3;
+}
+
+.lightbox-title.is-plain {
+  font-family: var(--plain);
+  font-size: clamp(17px, 1.4vw, 22px);
+  font-weight: 700;
+}
+
+.lightbox-sub {
+  margin: 6px 0 0;
+  font-family: var(--plain);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--bone);
+}
+
+.lightbox-credits {
+  margin: 6px 0 0;
+  font-family: var(--plain);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--bone);
+}
+
+.lightbox-credits a {
+  color: var(--bone);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lightbox-orig {
+  font-size: clamp(14px, 1.4vw, 20px);
+  color: var(--bone);
+  border-bottom: 2px solid var(--bone);
+  padding-bottom: 3px;
+  white-space: nowrap;
+}
+
+/* =========================================================================
+   REDUCED MOTION
+   ========================================================================= */
+.reduced-screens {
+  display: none;
+}
+
+.still-screen {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--red);
+}
+
+.still-arenes {
+  background: var(--bone);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interactive-opening {
+    display: none;
+  }
+  .reduced-screens {
+    display: block;
+  }
+  .arch-win img,
+  .mon-next-arch img {
+    transition: none !important;
+  }
+  html.has-shot-reveal .shot-item {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .archives-poster.no-film {
+    margin-top: 0;
+  }
+}
+
+html.force-reduced-motion .interactive-opening {
+  display: none;
+}
+
+html.force-reduced-motion .reduced-screens {
+  display: block;
+}
+
+html.force-reduced-motion .archives-poster.no-film {
+  margin-top: 0;
+}
+
+/* =========================================================================
+   SOURCES PAGE (Poster-scale red header + bone list, four colours only)
+   ========================================================================= */
+body.sources-poster-page {
+  background: var(--bone);
+  color: var(--ink);
+}
+
+body.sources-poster-page :focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+
+.sources-top :focus-visible,
+.poster-footer :focus-visible {
+  outline: 3px solid var(--bone);
+  outline-offset: 4px;
+}
+
+.sources-top {
+  width: 100%;
+  background: var(--red);
+  color: var(--bone);
+  padding: clamp(24px, 3vw, 44px) 4vw clamp(36px, 4.6vw, 64px);
+}
+
+.sources-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: clamp(20px, 2.6vw, 36px);
+}
+
+.sources-close {
+  display: inline-block;
+  font-family: var(--arcade);
+  font-size: clamp(15px, 1.5vw, 22px);
+  line-height: 1.1;
+  color: var(--bone);
+  padding: 6px 0;
+}
+
+.sources-close:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.sources-top .sources-banner {
+  margin: 0;
+  width: 100%;
+  font-size: 9.8vw;
+  line-height: 1.05;
+  white-space: nowrap;
+  color: var(--bone);
+}
+
+.sources-controls {
+  margin-top: clamp(28px, 3.6vw, 52px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px 36px;
+}
+
+.sources-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px clamp(14px, 1.5vw, 24px);
+}
+
+.src-filter-btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 6px 0 8px;
+  margin: 0;
+  color: var(--bone);
+  font-family: var(--arcade);
+  font-size: clamp(12px, 1.05vw, 16px);
+  line-height: 1.58;
+  cursor: pointer;
+}
+
+.src-filter-btn:hover {
+  border-bottom-color: rgba(244, 239, 230, 0.55);
+}
+
+.src-filter-btn.is-active {
+  border-bottom-color: var(--bone);
+}
+
+.sources-search-wrap {
+  flex: 0 1 380px;
+  min-width: 260px;
+}
+
+.sources-search {
+  width: 100%;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--bone);
+  border-radius: 0;
+  padding: 8px 0;
+  color: var(--bone);
+  font-family: var(--plain);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.sources-search::placeholder {
+  color: var(--bone);
+  opacity: 0.88;
+}
+
+.sources-body {
+  width: 100%;
+  background: var(--bone);
+  color: var(--ink);
+  padding: clamp(36px, 4.8vw, 68px) 4vw clamp(56px, 7vw, 104px);
+}
+
+.sources-lead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px 32px;
+  padding-bottom: clamp(22px, 2.8vw, 38px);
+  border-bottom: 2px solid var(--ink);
+}
+
+.sources-honesty {
+  margin: 0;
+  font-family: var(--plain);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 68ch;
+}
+
+.sources-count {
+  margin: 0;
+  font-family: var(--plain);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--red);
+  white-space: nowrap;
+}
+
+.sources-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-row {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1.45fr) minmax(0, 0.85fr) minmax(170px, auto);
+  gap: 8px clamp(16px, 2.2vw, 32px);
+  align-items: baseline;
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(18, 13, 10, 0.22);
+}
+
+.source-row-group {
+  border-bottom: 2px solid var(--ink);
+}
+
+.source-year {
+  font-family: var(--arcade);
+  font-size: clamp(20px, 2.05vw, 30px);
+  line-height: 1.1;
+  color: var(--red);
+  white-space: nowrap;
+}
+
+.source-title-col {
+  font-family: var(--plain);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.source-author-col {
+  font-family: var(--plain);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.source-lic-col {
+  font-family: var(--plain);
+  font-size: 16px;
+  line-height: 1.45;
+  text-align: right;
+  color: var(--ink);
+}
+
+.source-lic-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+.source-lic-link:hover {
+  color: var(--red);
+}
+
+.source-tag-3d {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.source-group-toggle {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 6px 0 0;
+  margin: 0;
+  display: inline-block;
+  font-family: var(--plain);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.source-children {
+  margin: 0;
+  padding: 0 0 8px 118px;
+  list-style: none;
+  border-bottom: 2px solid var(--ink);
+}
+
+.source-children[hidden] {
+  display: none;
+}
+
+.source-child-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px;
+  align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(18, 13, 10, 0.14);
+  font-family: var(--plain);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.source-child-row:last-child {
+  border-bottom: 0;
+}
+
+.sources-more-wrap {
+  margin-top: 36px;
+}
+
+.sources-more-btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid var(--red);
+  padding: 6px 0;
+  font-family: var(--arcade);
+  font-size: clamp(16px, 1.8vw, 24px);
+  color: var(--red);
+  cursor: pointer;
+}
+
+.sources-empty {
+  padding: 36px 0;
+  font-family: var(--plain);
+  font-size: 18px;
+  color: var(--ink);
+}
+
+/* =========================================================================
+   RESPONSIVE (Phone 390x844 & Portrait)
+   ========================================================================= */
+@media (max-aspect-ratio: 1 / 1) {
+  .sky-title-wrap {
+    height: 44%;
+    padding: 9svh 5.5vw 0;
+  }
+
+  .sky-title-svg {
+    width: 88vw;
+    max-height: 31svh;
+  }
+
+  .film-bg {
+    object-position: 30% bottom;
+  }
+
+  .film-copy {
+    top: 38px;
+    left: 20px;
+    right: auto;
+    text-align: left;
+  }
+
+  .film-heading {
+    font-size: 13.4vw;
+  }
+
+  .film-bientot {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 820px) {
+  .archives-stage {
+    height: auto;
+    min-height: 100svh;
+    padding: 36px 20px 56px;
+  }
+
+  .archives-banner {
+    font-size: 9.2vw;
+    margin-bottom: 28px;
+  }
+
+  /* One large arch per row on phone (never five tiny ones) */
+  .arch-grid {
+    grid-template-columns: 1fr;
+    gap: 44px;
+    margin-top: 0;
+    flex: none;
+  }
+
+  .arch-item {
+    height: auto;
+  }
+
+  .arch-win {
+    flex: none;
+    aspect-ratio: 3 / 3.9;
+  }
+
+  .arch-name {
+    margin-top: 18px;
+    font-size: 24px;
+    line-height: 1.56;
+    white-space: normal;
+  }
+
+  .arch-kind {
+    margin-top: 6px;
+    font-size: 14px;
+    white-space: normal;
+  }
+
+  .mon-hero-title {
+    top: 30px;
+    left: 20px;
+    right: 20px;
+  }
+
+  .mon-hero-title.align-right {
+    left: 20px;
+    right: 20px;
+    text-align: left;
+  }
+
+  .mon-hero-title.mob-align-right {
+    text-align: right;
+  }
+
+  .mon-line-1 {
+    font-size: var(--word-mob, 10vw);
+  }
+
+  .mon-line-2 {
+    font-size: var(--word-mob, 12vw);
+  }
+
+  .mon-era {
+    font-size: 17px;
+  }
+
+  .mon-close {
+    left: 20px;
+    bottom: 24px;
+    font-size: 16px;
+  }
+
+  .mon-hero-red {
+    padding: 24px 20px 32px;
+  }
+
+  .mon-red-close {
+    margin-bottom: 24px;
+    font-size: 16px;
+  }
+
+  .mon-red-line-1,
+  .mon-red-line-2 {
+    font-size: 14.4vw;
+  }
+
+  .mon-red-era {
+    font-size: 17px;
+  }
+
+  .mon-shots {
+    padding-top: 24px;
+  }
+
+  /* Phone: every picture full width, one per row, name under it */
+  .shot-row-pair {
+    display: block;
+    padding: 0;
+  }
+
+  .shot-label,
+  .shot-row-wide .shot-label {
+    font-size: 24px;
+    padding: 12px 20px 38px;
+  }
+
+  .shots-honesty {
+    padding: 0 20px 40px;
+    font-size: 15px;
+  }
+
+  .vue-stage-box.is-lightbox {
+    width: min(100%, calc(60svh * var(--vue-ar, 1.6)));
+  }
+
+  .vue-corner {
+    font-size: 13px;
+    padding: 5px 8px;
+  }
+
+  .lightbox-nav-btn {
+    font-size: 13px;
+  }
+
+  .mon-history {
+    padding: 48px 20px 56px;
+  }
+
+  .history-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .history-num {
+    font-size: 42px;
+  }
+
+  .history-text {
+    padding-top: 0;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  .mon-sources {
+    padding: 48px 20px 56px;
+  }
+
+  .sources-banner {
+    font-size: 9.4vw;
+    margin-bottom: 32px;
+  }
+
+  .docs-layout {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .docs-col,
+  .docs-wide-stack {
+    gap: 36px;
+  }
+
+  .docs-wide-stack {
+    margin-top: 36px;
+  }
+
+  .doc-year {
+    font-size: 24px;
+  }
+
+  .doc-author {
+    font-size: 14px;
+  }
+
+  .all-sources-link {
+    font-size: 18px;
+  }
+
+  .mon-drawings {
+    padding: 44px 20px 52px;
+  }
+
+  .drawings-banner {
+    font-size: 6vw;
+  }
+
+  .drawings-featured.is-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .drawings-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 14px;
+  }
+
+  .drawing-tile-title,
+  .drawing-caption {
+    font-size: 15px;
+  }
+
+  .drawing-credits {
+    font-size: 14px;
+  }
+
+  .drawings-archive-link {
+    font-size: 16px;
+  }
+
+  .mon-next {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 36px 20px 0;
+  }
+
+  .mon-next-copy {
+    padding-bottom: 0;
+  }
+
+  .mon-next-name {
+    font-size: 38px;
+    line-height: 1.58;
+  }
+
+  .mon-next-arch {
+    width: 66%;
+    justify-self: end;
+  }
+
+  .sources-top {
+    padding: 24px 20px 32px;
+  }
+
+  .sources-top .sources-banner {
+    font-size: 9.4vw;
+  }
+
+  .sources-controls {
+    margin-top: 24px;
+    gap: 20px;
+  }
+
+  .sources-filters {
+    gap: 10px 18px;
+  }
+
+  .src-filter-btn {
+    font-size: 13px;
+    padding: 4px 0 6px;
+  }
+
+  .sources-search-wrap {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .sources-body {
+    padding: 28px 20px 48px;
+  }
+
+  .source-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 18px 0;
+  }
+
+  .source-year {
+    font-size: 22px;
+  }
+
+  .source-lic-col {
+    text-align: left;
+  }
+
+  .source-children {
+    padding-left: 16px;
+  }
+
+  .source-child-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

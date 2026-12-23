@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nîmes en l’an 150 — Reconstitution en 3D</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="poster.css">
+</head>
+<body class="home-poster-page">
+  <a class="skip-link" href="#archives">Aller aux archives</a>
+
+  <main id="top">
+    <h1 class="sr-only">Nîmes en l’an 150 — Reconstitution en 3D</h1>
+
+    <!-- 1 & 2. OPENING POSTER -> THROUGH THE ARCH -> NÎMES EN L'AN 150 -->
+    <div class="interactive-opening" id="interactiveOpening">
+      <div class="scroll-runway" id="scrollRunway" aria-label="Ouverture de Nîmes en l’an 150">
+        <div class="stage" id="stage">
+          <section class="scene-arenes" aria-label="Les Arènes en l’an 150">
+            <img
+              class="arenes-photo"
+              src="opening/assets/arenes_150.jpg"
+              alt="Façade des Arènes de Nîmes en l’an 150, reconstitution en 3D"
+            >
+            <div class="sky-title-wrap" id="skyTitleWrap"></div>
+          </section>
+
+          <section class="scene-sheet" id="sceneSheet" aria-label="Nîmes">
+            <svg class="sheet-svg" id="sheetSvg" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="hint-wrap" id="hintWrap" aria-hidden="true"></div>
+            <p class="sr-only">Nîmes. Faites défiler pour traverser les arches vers les Arènes en l’an 150.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reduced-motion opening: two clean still screens -->
+    <div class="reduced-screens" id="reducedScreens" aria-label="Ouverture en vues fixes">
+      <section class="still-screen still-artwork" aria-label="Nîmes">
+        <img class="arenes-photo" src="opening/assets/arenes_150.jpg" alt="" aria-hidden="true">
+        <svg class="sheet-svg" id="stillSheetSvg" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </section>
+
+      <section class="still-screen still-arenes" aria-label="Nîmes en l’an 150, reconstitution en 3D">
+        <img class="arenes-photo" src="opening/assets/arenes_150.jpg" alt="Façade des Arènes de Nîmes en l’an 150, reconstitution en 3D">
+        <div class="sky-title-wrap" id="stillSkyTitleWrap"></div>
+      </section>
+    </div>
+
+    <!-- 4. LES ARCHIVES (Full red poster + 5 tall monument arches) -->
+    <section class="archives-poster no-film" id="archives" aria-labelledby="archivesHeading">
+      <div class="archives-stage" id="archivesStage">
+        <h2 id="archivesHeading" class="archives-banner">les archives</h2>
+        <div class="arch-grid" id="archGrid" role="list" aria-label="Les cinq monuments de Nîmes"></div>
+      </div>
+    </section>
+
+    <footer class="poster-footer" aria-label="Crédits">
+      <div class="credits-bar">
+        <p>Reconstitution 3D à partir de relevés publics : IGN LiDAR HD (Licence Ouverte 2.0), OpenStreetMap (ODbL), Grangent, Durand &amp; Durant (Domaine public, 1819), BnF, Clérisseau, Seynes et Baldus (Domaine public). Aucun historien n’a encore vérifié ces reconstitutions.</p>
+        <a class="credits-sources-link" href="sources.html">toutes les sources</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="opening/artwork_data.js"></script>
+  <script src="monuments_data.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

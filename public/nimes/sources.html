@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Les sources — Nîmes en l’an 150</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="poster.css">
+</head>
+<body class="sources-poster-page">
+  <a class="skip-link" href="#sourcesList">Aller à la liste des sources</a>
+
+  <header class="sources-top">
+    <div class="sources-top-bar">
+      <a class="sources-close" id="sourcesClose" href="index.html#archives">fermer</a>
+    </div>
+
+    <h1 class="sources-banner">les sources</h1>
+
+    <div class="sources-controls">
+      <nav class="sources-filters" id="sourcesFilters" aria-label="Filtrer par monument">
+        <button type="button" class="src-filter-btn is-active" data-place="all" aria-pressed="true">tout</button>
+        <button type="button" class="src-filter-btn" data-place="arena" aria-pressed="false">les arènes</button>
+        <button type="button" class="src-filter-btn" data-place="sanctuary" aria-pressed="false">la fontaine</button>
+        <button type="button" class="src-filter-btn" data-place="tour_magne" aria-pressed="false">tour magne</button>
+        <button type="button" class="src-filter-btn" data-place="maison_carree" aria-pressed="false">maison carrée</button>
+        <button type="button" class="src-filter-btn" data-place="porte_auguste" aria-pressed="false">porte d’auguste</button>
+        <button type="button" class="src-filter-btn" data-place="drawings" aria-pressed="false">dessins de travail</button>
+      </nav>
+
+      <div class="sources-search-wrap">
+        <label class="sr-only" for="sourcesSearch">Rechercher une source</label>
+        <input
+          type="search"
+          id="sourcesSearch"
+          class="sources-search"
+          placeholder="Rechercher un document, un auteur"
+          autocomplete="off"
+        >
+      </div>
+    </div>
+  </header>
+
+  <main class="sources-body">
+    <div class="sources-lead">
+      <p class="sources-honesty" id="sourcesHonesty">Aucun historien n’a encore vérifié ces reconstitutions 3D.</p>
+      <p class="sources-count" id="sourcesCount" aria-live="polite"></p>
+    </div>
+
+    <ul class="sources-list" id="sourcesList"></ul>
+    <div class="sources-drawings-wrap" id="sourcesDrawingsWrap" hidden></div>
+
+    <div class="sources-more-wrap" id="sourcesMoreWrap" hidden>
+      <button type="button" class="sources-more-btn" id="sourcesMoreBtn">voir la suite</button>
+    </div>
+  </main>
+
+  <!-- Full-screen viewer for working drawings -->
+  <div class="doc-lightbox" id="docLightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" tabindex="-1" hidden>
+    <div class="lightbox-top">
+      <span id="lbYear" class="doc-author"></span>
+      <button type="button" class="lightbox-close" id="lbClose">fermer</button>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lbImg" src="" alt="">
+    </div>
+    <div class="lightbox-meta">
+      <div class="lightbox-copy">
+        <p id="lbTitle" class="lightbox-title is-plain"></p>
+        <p id="lbSub" class="lightbox-sub"></p>
+        <p id="lbCredits" class="lightbox-credits" hidden></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="sources_data.js"></script>
+  <script src="drawings_data.js"></script>
+  <script src="sources.js"></script>
+</body>
+</html>
