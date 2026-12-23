@@ -340,31 +340,56 @@ sup {
   color: var(--bone);
 }
 
-.arch-portal {
+.is-arch-moving-wall {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.is-arch-moving-hole {
+  background: transparent !important;
+}
+
+.arch-move-city {
   position: fixed;
   inset: 0;
   z-index: 120;
   overflow: hidden;
-  background: var(--bone);
   pointer-events: none;
   will-change: clip-path;
 }
 
-.arch-portal img {
+.arch-move-img {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 0;
+  left: 0;
   display: block;
-  object-fit: cover;
+  transform-origin: 0 0;
+  will-change: transform;
+  max-width: none;
 }
 
-.arch-portal-base {
-  z-index: 0;
+html.is-arch-returning body {
+  background: var(--ink);
 }
 
-.arch-portal-hero {
-  z-index: 1;
+html.is-arch-returning main {
+  opacity: 0;
+}
+
+.mon-hero-title.is-title-hidden,
+.mon-close.is-title-hidden {
+  opacity: 0;
+}
+
+.mon-hero-title.is-title-fade-in,
+.mon-close.is-title-fade-in {
+  transition: opacity 300ms ease;
+}
+
+.mon-hero-title.is-title-fade-out,
+.mon-close.is-title-fade-out {
+  opacity: 0;
+  transition: opacity 150ms ease;
 }
 
 .poster-footer {

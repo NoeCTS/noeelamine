@@ -206,40 +206,9 @@
     });
   }
 
-  const archivesStage = document.getElementById("archivesStage");
+  const wallEl = document.getElementById("top");
   const archGrid = document.getElementById("archGrid");
-  let activePortal = null;
-  let animRaf = null;
-  const preloadedHeroes = new Set();
-
-  function preloadHero(mon) {
-    const picked = pickHeroForViewport(mon);
-    if (!picked.src || preloadedHeroes.has(picked.src)) return;
-    preloadedHeroes.add(picked.src);
-    const im = new Image();
-    im.src = picked.src;
-  }
-
-  function bezierEase(t) {
-    const p1x = 0.6, p1y = 0.0, p2x = 0.2, p2y = 1.0;
-    const sampleX = (u) => ((3 * p1x - 3 * p2x + 1) * u + (3 * p2x - 6 * p1x)) * u * u + 3 * p1x * u;
-    const sampleY = (u) => ((3 * p1y - 3 * p2y + 1) * u + (3 * p2y - 6 * p1y)) * u * u + 3 * p1y * u;
-    let lo = 0, hi = 1, u = t;
-    for (let i = 0; i < 12; i++) {
-      u = (lo + hi) * 0.5;
-      if (sampleX(u) < t) lo = u;
-      else hi = u;
-    }
-    return sampleY(u);
-  }
-
-  function clearPortal() {
-    if (animRaf) { cancelAnimationFrame(animRaf); animRaf = null; }
-    if (activePortal) { activePortal.remove(); activePortal = null; }
-    archivesStage.style.opacity = "";
-    archivesStage.style.transform = "";
-    archivesStage.style.transformOrigin = "";
-  }
+  const ARCH_MOVE = window.NimesArchMove || null;
 
   function archImgHtml(m) {
     const hm = MEDIA && MEDIA.heroes && MEDIA.heroes[m.id];
@@ -254,7 +223,7 @@
 
   function renderArches() {
     archGrid.innerHTML = MONUMENTS.map((m, idx) => `
-      <a class="arch-item" href="${m.file}" data-idx="${idx}" role="listitem">
+      <a class="arch-item" href="${m.file}" data-idx="${idx}" data-mon-id="${m.id}" role="listitem">
         <span class="arch-win">
           ${archImgHtml(m)}
         </span>
@@ -266,120 +235,79 @@
     archGrid.querySelectorAll(".arch-item").forEach((link) => {
       const idx = Number(link.getAttribute("data-idx"));
       const mon = MONUMENTS[idx];
-      link.addEventListener("pointerenter", () => preloadHero(mon));
-      link.addEventListener("focus", () => preloadHero(mon));
+      const preload = () => { if (ARCH_MOVE) ARCH_MOVE.preloadForMonument(mon); };
+      link.addEventListener("pointerenter", preload);
+      link.addEventListener("focus", preload);
       link.addEventListener("click", (e) => {
-        if (isReduced() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+        if (!ARCH_MOVE || isReduced() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
           return;
         }
         e.preventDefault();
-        launchArchZoom(link, mon);
+        if (ARCH_MOVE.isActive()) return;
+        const archWin = link.querySelector(".arch-win");
+        if (!archWin) { window.location.href = mon.file; return; }
+        ARCH_MOVE.startForward({
+          mon,
+          wallEl,
+          archWin,
+          from: "home",
+          returnUrl: window.location.pathname + window.location.search,
+        });
       });
     });
   }
 
-  function createPortalState(link, mon) {
-    clearPortal();
-    const win = link.querySelector(".arch-win");
-    const winImg = win ? win.querySelector("img") : null;
-    const r = win.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const picked = pickHeroForViewport(mon);
-    const baseSrc = (winImg && winImg.currentSrc) || picked.src;
-    const eraText = mon.is3d ? "en l’an 150" : mon.mediaLabel;
-
-    const portal = document.createElement("div");
-    portal.className = "arch-portal";
-    const lowerHasAccent = /[àâäéèêëîïôöùûü]/i.test(mon.heroLine2 || "");
-    portal.innerHTML = `
-      <img class="arch-portal-base" src="${baseSrc}" alt="" style="object-position:${picked.pos}">
-      <img class="arch-portal-hero" src="${picked.src}" alt="" style="object-position:${picked.pos}">
-      <div class="mon-hero-title tone-${mon.titleTone} align-${mon.titleAlign}${mon.mobAlign === "right" ? " mob-align-right" : ""}"
-           style="--word-desk:${mon.deskWordSize};--word-mob:${mon.mobWordSize};opacity:0">
-        ${mon.heroLine1 ? `<span class="mon-line-1">${mon.heroLine1}</span>` : ""}
-        <span class="mon-line-2${mon.heroLine1 ? (lowerHasAccent ? " has-lower-accent" : "") : " is-single-line"}">${mon.heroLine2}</span>
-        <span class="mon-era">${eraText}</span>
-      </div>`;
-    document.body.appendChild(portal);
-    activePortal = portal;
-
-    const stageRect = archivesStage.getBoundingClientRect();
-    const ox = r.left + r.width / 2 - stageRect.left;
-    const oy = r.top + r.height * 0.55 - stageRect.top;
-    archivesStage.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
-
-    return {
-      portal,
-      titleEl: portal.querySelector(".mon-hero-title"),
-      vw,
-      vh,
-      top: Math.max(0, r.top),
-      right: Math.max(0, vw - r.right),
-      bottom: Math.max(0, vh - r.bottom),
-      left: Math.max(0, r.left),
-    };
-  }
-
-  function applyPortalFrame(st, rawT) {
-    const t = clamp01(rawT);
-    const e = bezierEase(t);
-
-    const bgOp = clamp01(1 - t / 0.33);
-    archivesStage.style.opacity = bgOp.toFixed(3);
-    archivesStage.style.transform = `scale(${(1 + 0.55 * e).toFixed(3)})`;
-
-    const curT = st.top * (1 - e);
-    const curR = st.right * (1 - e);
-    const curB = st.bottom * (1 - e);
-    const curL = st.left * (1 - e);
-    const curW = Math.max(1, st.vw - curL - curR);
-    const curH = Math.max(1, st.vh - curT - curB);
-
-    const squareK = t <= 0.90 ? 1 : clamp01(1 - (t - 0.90) / 0.10);
-    const rad = Math.min(curW * 0.5, curH * 0.88) * squareK;
-
-    st.portal.style.clipPath = `inset(${curT.toFixed(1)}px ${curR.toFixed(1)}px ${curB.toFixed(1)}px ${curL.toFixed(1)}px round ${rad.toFixed(1)}px ${rad.toFixed(1)}px 0px 0px)`;
-
-    if (st.titleEl) {
-      const titleOp = clamp01((t - 0.72) / 0.24);
-      st.titleEl.style.opacity = titleOp.toFixed(3);
+  function maybeRunReturnMove() {
+    if (!ARCH_MOVE || isReduced()) {
+      document.documentElement.classList.remove("is-arch-returning");
+      return;
     }
-  }
-
-  function launchArchZoom(link, mon) {
-    const st = createPortalState(link, mon);
-    const duration = 1100;
-    const start = performance.now();
-
-    function step(now) {
-      const t = clamp01((now - start) / duration);
-      applyPortalFrame(st, t);
-      if (t < 1) {
-        animRaf = requestAnimationFrame(step);
-      } else {
-        animRaf = null;
-        window.location.href = mon.file;
-      }
+    const ret = ARCH_MOVE.consumeReturn();
+    if (!ret || !ret.id) {
+      document.documentElement.classList.remove("is-arch-returning");
+      return;
     }
-    applyPortalFrame(st, 0);
-    animRaf = requestAnimationFrame(step);
+    const mon = MONUMENTS.find((x) => x.id === ret.id);
+    const link = archGrid.querySelector(`.arch-item[data-mon-id="${ret.id}"]`);
+    const archWin = link ? link.querySelector(".arch-win") : null;
+    if (!mon || !link || !archWin) {
+      document.documentElement.classList.remove("is-arch-returning");
+      return;
+    }
+
+    if (ret.from === "home" && typeof ret.scrollY === "number") {
+      window.scrollTo(0, ret.scrollY);
+    } else {
+      link.scrollIntoView({ block: "center" });
+    }
+    renderArchProgress(readRunwayProgress());
+
+    ARCH_MOVE.startReverse({
+      mon,
+      wallEl,
+      archWin,
+      onDone: () => {
+        link.focus({ preventScroll: true });
+      },
+    });
   }
 
   window.previewArchAt = function (idx, progress) {
+    if (!ARCH_MOVE) return;
     const link = archGrid.querySelector(`.arch-item[data-idx="${idx}"]`);
     const mon = MONUMENTS[idx];
-    if (!link || !mon) return;
-    const st = createPortalState(link, mon);
-    applyPortalFrame(st, Number(progress));
+    const archWin = link ? link.querySelector(".arch-win") : null;
+    if (!link || !mon || !archWin) return;
+    ARCH_MOVE.previewAt({ mon, wallEl, archWin, useHoverScale: false }, progress);
   };
-  window.clearArchPreview = clearPortal;
-
-  window.addEventListener("pageshow", clearPortal);
+  window.clearArchPreview = function () {
+    if (ARCH_MOVE) ARCH_MOVE.cleanup();
+  };
 
   computeLayout();
   renderArches();
   if (!isReduced()) renderArchProgress(readRunwayProgress());
+  maybeRunReturnMove();
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", () => {
