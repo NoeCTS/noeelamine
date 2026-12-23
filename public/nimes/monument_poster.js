@@ -380,7 +380,7 @@
 
     <div class="doc-lightbox" id="docLightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" tabindex="-1" hidden>
       <div class="lightbox-top">
-        <span id="lbYear" class="doc-author"></span>
+        <span id="lbYear" class="lightbox-counter"></span>
         <div class="lightbox-nav" id="lbShotNav" hidden>
           <button type="button" class="lightbox-nav-btn" id="lbPrev">précédent</button>
           <button type="button" class="lightbox-nav-btn" id="lbNext">suivant</button>
@@ -508,10 +508,11 @@
     let split = Math.max(0, Math.min(100, Number(splitPct)));
 
     const stageW = currentStageWidth();
-    const stageH = (lbStage && lbStage.getBoundingClientRect().height) || (window.innerHeight * 0.72);
+    const stageH = (lbStage && lbStage.getBoundingClientRect().height) || (window.innerHeight * 0.84);
     const boxCssW = Math.min(stageW, Math.round(stageH * ar));
     const bestThen = pickViewerVariant(shot.variants, boxCssW, shot.img);
     const startThen = initialThenSrc || bestThen;
+    const natStyle = `--vue-ar:${ar.toFixed(6)};--nat-w:${shot.w || 9999};--nat-h:${shot.h || 9999}`;
 
     if (hasNow && compareOn) {
       const bestNow = pickViewerVariant(shot.now.variants, boxCssW, shot.now.img);
@@ -520,7 +521,7 @@
         : bestNow;
 
       lbShotMount.innerHTML = `
-        <div class="vue-stage-box is-lightbox" style="--vue-ar:${ar.toFixed(6)};--split:${split.toFixed(2)}%">
+        <div class="vue-stage-box is-lightbox" style="${natStyle};--split:${split.toFixed(2)}%">
           <img class="vue-img vue-img-now" src="${esc(startNow)}" width="${shot.now.w || shot.w}" height="${shot.now.h || shot.h}" alt="${esc(shot.title)}, en 2026" draggable="false">
           <img class="vue-img vue-img-then" src="${esc(startThen)}" width="${shot.w}" height="${shot.h}" alt="${esc(shot.title)}, en l’an 150" draggable="false">
           <span class="vue-corner vue-corner-left" aria-hidden="true">150</span>
@@ -591,7 +592,7 @@
     }
 
     lbShotMount.innerHTML = `
-      <div class="vue-stage-box is-lightbox" style="--vue-ar:${ar.toFixed(6)}">
+      <div class="vue-stage-box is-lightbox" style="${natStyle}">
         <img class="vue-img" src="${esc(startThen)}" width="${shot.w}" height="${shot.h}" alt="${esc(shot.title)}, en l’an 150" draggable="false">
       </div>`;
     const onlyImg = lbShotMount.querySelector(".vue-img");
