@@ -23,6 +23,7 @@
   --ink: #120d0a;
   --arcade: "NimesArcade", sans-serif;
   --plain: "Archivo", sans-serif;
+  --eff-dpr: 1;
 }
 
 *,
@@ -110,6 +111,14 @@ sup {
   height: 100%;
   z-index: 1;
   background: var(--bone);
+}
+
+.arenes-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .arenes-photo {
@@ -350,6 +359,14 @@ sup {
   object-fit: cover;
 }
 
+.arch-portal-base {
+  z-index: 0;
+}
+
+.arch-portal-hero {
+  z-index: 1;
+}
+
 .poster-footer {
   position: relative;
   z-index: 5;
@@ -411,6 +428,14 @@ body.monument-poster-page {
   height: 100svh;
   overflow: hidden;
   background: var(--ink);
+}
+
+.mon-hero-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .mon-hero-img {
@@ -835,6 +860,13 @@ html.has-shot-reveal .shot-item.is-shown {
   outline-offset: 6px;
 }
 
+.doc-frame {
+  display: block;
+  width: 100%;
+  max-width: min(100%, calc(var(--nat-w, 9999) * 1px / var(--eff-dpr, 1)));
+  margin-inline: auto;
+}
+
 .doc-img {
   display: block;
   width: 100%;
@@ -1198,6 +1230,8 @@ html.has-shot-reveal .shot-item.is-shown {
   display: block;
   width: 100%;
   height: 100%;
+  max-width: min(100%, calc(var(--nat-w, 9999) * 1px / var(--eff-dpr, 1)));
+  max-height: min(100%, calc(var(--nat-h, 9999) * 1px / var(--eff-dpr, 1)));
   object-fit: contain;
 }
 

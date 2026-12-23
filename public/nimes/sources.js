@@ -7,6 +7,35 @@
     "Dessins de travail faits pour construire et contrôler le modèle 3D. Ce ne sont pas des relevés d’archéologues.";
   if (!DATA) return;
 
+  function syncEffDpr() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    document.documentElement.style.setProperty("--eff-dpr", String(dpr));
+  }
+  syncEffDpr();
+  window.addEventListener("resize", syncEffDpr);
+
+  function srcsetOf(variants) {
+    if (!Array.isArray(variants) || !variants.length) return "";
+    return variants.map((v) => `${v.src} ${v.w}w`).join(", ");
+  }
+
+  function phonePool(variants) {
+    if (!Array.isArray(variants) || !variants.length) return [];
+    const sub = variants.filter((v) => v.w <= 1600);
+    return sub.length ? sub : [variants[variants.length - 1]];
+  }
+
+  function pickViewerVariant(variants, stageCssW, fallbackSrc) {
+    if (!Array.isArray(variants) || !variants.length) return fallbackSrc || "";
+    const isPhone = window.innerWidth <= 820;
+    const pool = isPhone ? phonePool(variants) : variants;
+    const dpr = isPhone ? Math.min(window.devicePixelRatio || 1, 3) : Math.min(window.devicePixelRatio || 1, 2);
+    const need = Math.round(Math.max(320, stageCssW) * dpr);
+    const asc = pool.slice().sort((a, b) => a.w - b.w);
+    const hit = asc.find((v) => v.w >= need);
+    return (hit || asc[asc.length - 1]).src;
+  }
+
   const GRANGENT = DATA.grangentGroup;
   const ENTRIES = DATA.entries || [];
 
@@ -23,6 +52,7 @@
   const closeLink = document.getElementById("sourcesClose");
 
   const lb = document.getElementById("docLightbox");
+  const lbStage = lb ? lb.querySelector(".lightbox-stage") : null;
   const lbImg = document.getElementById("lbImg");
   const lbYear = document.getElementById("lbYear");
   const lbTitle = document.getElementById("lbTitle");
@@ -30,6 +60,7 @@
   const lbCredits = document.getElementById("lbCredits");
   const lbClose = document.getElementById("lbClose");
   let lastTrigger = null;
+  let lbToken = 0;
 
   const VALID_PLACES = new Set(["all", "arena", "sanctuary", "tour_magne", "maison_carree", "porte_auguste", "drawings"]);
   const PLACE_FALLBACK_FILE = {
@@ -148,10 +179,33 @@
     });
   }
 
+  function upgradeImgWithoutFlash(imgEl, targetUrl, token) {
+    if (!imgEl || !targetUrl) return;
+    let absTarget = targetUrl;
+    try { absTarget = new URL(targetUrl, window.location.href).href; } catch (_) {}
+    if (imgEl.currentSrc === absTarget || imgEl.src === absTarget) return;
+    const pre = new Image();
+    pre.src = targetUrl;
+    const done = () => {
+      if (lbToken === token && !lb.hidden && imgEl.isConnected) imgEl.src = targetUrl;
+    };
+    if (typeof pre.decode === "function") {
+      pre.decode().then(done).catch(() => { if (pre.complete && pre.naturalWidth > 0) done(); });
+    } else {
+      pre.onload = done;
+    }
+  }
+
   function openDrawingLightbox(d, trigger, viaKeyboard) {
     if (!d || !lb) return;
+    lbToken += 1;
+    const token = lbToken;
     lastTrigger = trigger || null;
-    lbImg.src = d.img;
+    const trImg = trigger ? trigger.querySelector("img") : null;
+    const seedSrc = (trImg && (trImg.currentSrc || trImg.getAttribute("src"))) || d.img;
+    lbImg.style.setProperty("--nat-w", String(d.w || 9999));
+    lbImg.style.setProperty("--nat-h", String(d.h || 9999));
+    lbImg.src = seedSrc;
     lbImg.alt = `${d.title} — ${d.caption}`;
     lbYear.textContent = "dessin de travail";
     lbTitle.textContent = d.title;
@@ -179,10 +233,16 @@
     } else {
       lb.focus({ preventScroll: true });
     }
+    if (d.variants) {
+      const stageW = (lbStage && lbStage.getBoundingClientRect().width) || Math.round(window.innerWidth * 0.92);
+      const best = pickViewerVariant(d.variants, stageW, d.img);
+      upgradeImgWithoutFlash(lbImg, best, token);
+    }
   }
 
   function closeLightbox() {
     if (!lb || lb.hidden) return;
+    lbToken += 1;
     lb.hidden = true;
     document.body.style.overflow = "";
     setBackgroundInert(false);
@@ -265,18 +325,26 @@
         <section class="sources-drawings-group" aria-label="${esc(grp.label)}">
           <h2 class="sources-group-heading">${esc(grp.label)}</h2>
           <div class="drawings-gallery">
-            ${items.map((d) => `
+            ${items.map((d) => {
+              const dimAttrs = (d.w && d.h) ? `width="${d.w}" height="${d.h}"` : "";
+              const picHtml = (Array.isArray(d.variants) && d.variants.length)
+                ? `<picture>
+                    <source media="(max-width: 820px)" srcset="${srcsetOf(phonePool(d.variants))}" sizes="calc(50vw - 27px)">
+                    <img class="drawing-thumb-img" src="${esc(d.img)}" srcset="${srcsetOf(d.variants)}" sizes="30vw" ${dimAttrs} alt="${esc(d.title)}" loading="lazy" decoding="async">
+                  </picture>`
+                : `<img class="drawing-thumb-img" src="${esc(d.img)}" ${dimAttrs} alt="${esc(d.title)}" loading="lazy" decoding="async">`;
+              return `
               <figure class="drawing-tile">
                 <button type="button" class="drawing-thumb-btn" data-src-drawing="${esc(d.id)}" aria-label="Agrandir le dessin\u00a0: ${esc(d.title)}">
-                  <img class="drawing-thumb-img" src="${esc(d.img)}" alt="${esc(d.title)}" loading="lazy">
+                  ${picHtml}
                 </button>
                 <figcaption class="drawing-tile-cap">
                   <p class="drawing-tile-title">${esc(d.title)}</p>
                   <p class="drawing-tile-sub">${esc(d.caption)}</p>
                   ${renderCreditsInline(d.credits)}
                 </figcaption>
-              </figure>
-            `).join("")}
+              </figure>`;
+            }).join("")}
           </div>
         </section>
       `);

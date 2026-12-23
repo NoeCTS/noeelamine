@@ -4,7 +4,86 @@
   const ART = window.NIMES_OPENING_ART;
   const MONUMENTS = window.NIMES_MONUMENTS || [];
   const CFG = window.NIMES_SITE_CONFIG || { showFilmScreen: true };
+  const MEDIA = window.NIMES_MEDIA || null;
   if (!ART || !MONUMENTS.length) return;
+
+  function syncEffDpr() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    document.documentElement.style.setProperty("--eff-dpr", String(dpr));
+  }
+  syncEffDpr();
+
+  function srcsetOf(variants) {
+    if (!Array.isArray(variants) || !variants.length) return "";
+    return variants.map((v) => `${v.src} ${v.w}w`).join(", ");
+  }
+
+  function phonePool(variants) {
+    if (!Array.isArray(variants) || !variants.length) return [];
+    const sub = variants.filter((v) => v.w <= 1600);
+    return sub.length ? sub : [variants[variants.length - 1]];
+  }
+
+  function pickVariant(variants, targetCssW, isPhone) {
+    if (!Array.isArray(variants) || !variants.length) return "";
+    const pool = isPhone ? phonePool(variants) : variants;
+    const dpr = isPhone ? Math.min(window.devicePixelRatio || 1, 3) : Math.min(window.devicePixelRatio || 1, 2);
+    const need = Math.round(Math.max(320, targetCssW) * dpr);
+    const asc = pool.slice().sort((a, b) => a.w - b.w);
+    const hit = asc.find((v) => v.w >= need);
+    return (hit || asc[asc.length - 1]).src;
+  }
+
+  function pickHeroForViewport(mon) {
+    const hm = MEDIA && MEDIA.heroes && MEDIA.heroes[mon.id];
+    const isMob = window.innerWidth <= 820;
+    if (!hm) return { src: mon.img, pos: isMob ? mon.heroPosMob : mon.heroPos };
+    if (isMob && hm.mob && hm.mob.variants && hm.mob.variants.length) {
+      return {
+        src: pickVariant(hm.mob.variants, window.innerWidth, true),
+        pos: mon.heroPosMob,
+      };
+    }
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const ar = (hm.w && hm.h) ? (hm.w / hm.h) : 1.6;
+    const coverCssW = Math.max(vw, Math.round(vh * ar));
+    return {
+      src: pickVariant(hm.variants, coverCssW, isMob),
+      pos: isMob ? mon.heroPosMob : mon.heroPos,
+    };
+  }
+
+  function applyOpeningPictures() {
+    const op = MEDIA && MEDIA.opening;
+    if (!op || !op.variants || !op.variants.length) return;
+    const deskSrcset = srcsetOf(op.variants);
+    const mobSrcset = op.mob && op.mob.variants ? srcsetOf(op.mob.variants) : srcsetOf(phonePool(op.variants));
+    const deskSizes = "(min-aspect-ratio: 5 / 3) 100vw, 167vh";
+
+    ["openingPicture", "stillArtPicture", "stillArenesPicture"].forEach((pid) => {
+      const pic = document.getElementById(pid);
+      if (!pic) return;
+      const img = pic.querySelector("img");
+      if (!img) return;
+      if (mobSrcset) {
+        let srcEl = pic.querySelector("source");
+        if (!srcEl) {
+          srcEl = document.createElement("source");
+          pic.insertBefore(srcEl, img);
+        }
+        srcEl.media = "(max-aspect-ratio: 1 / 1)";
+        srcEl.srcset = mobSrcset;
+        srcEl.sizes = "100vw";
+      }
+      img.width = op.w;
+      img.height = op.h;
+      img.sizes = deskSizes;
+      img.srcset = deskSrcset;
+      img.src = op.img;
+    });
+  }
+  applyOpeningPictures();
 
   const qs = new URLSearchParams(window.location.search);
   const showFilm = qs.get("film") === "0" ? false : CFG.showFilmScreen !== false;
@@ -131,6 +210,15 @@
   const archGrid = document.getElementById("archGrid");
   let activePortal = null;
   let animRaf = null;
+  const preloadedHeroes = new Set();
+
+  function preloadHero(mon) {
+    const picked = pickHeroForViewport(mon);
+    if (!picked.src || preloadedHeroes.has(picked.src)) return;
+    preloadedHeroes.add(picked.src);
+    const im = new Image();
+    im.src = picked.src;
+  }
 
   function bezierEase(t) {
     const p1x = 0.6, p1y = 0.0, p2x = 0.2, p2y = 1.0;
@@ -153,11 +241,22 @@
     archivesStage.style.transformOrigin = "";
   }
 
+  function archImgHtml(m) {
+    const hm = MEDIA && MEDIA.heroes && MEDIA.heroes[m.id];
+    const arch = hm && hm.arch && hm.arch.variants && hm.arch.variants.length ? hm.arch : null;
+    if (arch) {
+      return `<img src="${arch.img}" srcset="${srcsetOf(arch.variants)}" sizes="(max-width: 820px) calc(100vw - 40px), 46vh" width="${arch.w}" height="${arch.h}" loading="lazy" decoding="async" alt="${m.name}, ${m.mediaLabel}" style="object-position:${m.archPos}">`;
+    }
+    const w = (hm && hm.w) || 1600;
+    const h = (hm && hm.h) || 1000;
+    return `<img src="${m.img}" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${m.name}, ${m.mediaLabel}" style="object-position:${m.archPos}">`;
+  }
+
   function renderArches() {
     archGrid.innerHTML = MONUMENTS.map((m, idx) => `
       <a class="arch-item" href="${m.file}" data-idx="${idx}" role="listitem">
         <span class="arch-win">
-          <img src="${m.img}" alt="${m.name}, ${m.mediaLabel}" style="object-position:${m.archPos}">
+          ${archImgHtml(m)}
         </span>
         <span class="arch-name">${m.name}</span>
         <span class="arch-kind">${m.mediaLabel}</span>
@@ -165,13 +264,16 @@
     `).join("");
 
     archGrid.querySelectorAll(".arch-item").forEach((link) => {
+      const idx = Number(link.getAttribute("data-idx"));
+      const mon = MONUMENTS[idx];
+      link.addEventListener("pointerenter", () => preloadHero(mon));
+      link.addEventListener("focus", () => preloadHero(mon));
       link.addEventListener("click", (e) => {
         if (isReduced() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
           return;
         }
         e.preventDefault();
-        const idx = Number(link.getAttribute("data-idx"));
-        launchArchZoom(link, MONUMENTS[idx]);
+        launchArchZoom(link, mon);
       });
     });
   }
@@ -179,18 +281,20 @@
   function createPortalState(link, mon) {
     clearPortal();
     const win = link.querySelector(".arch-win");
+    const winImg = win ? win.querySelector("img") : null;
     const r = win.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const isMob = vw <= 820;
-    const heroPos = isMob ? mon.heroPosMob : mon.heroPos;
+    const picked = pickHeroForViewport(mon);
+    const baseSrc = (winImg && winImg.currentSrc) || picked.src;
     const eraText = mon.is3d ? "en l’an 150" : mon.mediaLabel;
 
     const portal = document.createElement("div");
     portal.className = "arch-portal";
     const lowerHasAccent = /[àâäéèêëîïôöùûü]/i.test(mon.heroLine2 || "");
     portal.innerHTML = `
-      <img src="${mon.img}" alt="" style="object-position:${heroPos}">
+      <img class="arch-portal-base" src="${baseSrc}" alt="" style="object-position:${picked.pos}">
+      <img class="arch-portal-hero" src="${picked.src}" alt="" style="object-position:${picked.pos}">
       <div class="mon-hero-title tone-${mon.titleTone} align-${mon.titleAlign}${mon.mobAlign === "right" ? " mob-align-right" : ""}"
            style="--word-desk:${mon.deskWordSize};--word-mob:${mon.mobWordSize};opacity:0">
         ${mon.heroLine1 ? `<span class="mon-line-1">${mon.heroLine1}</span>` : ""}
@@ -279,6 +383,7 @@
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", () => {
+    syncEffDpr();
     computeLayout();
     if (!isReduced()) renderArchProgress(readRunwayProgress());
   });
