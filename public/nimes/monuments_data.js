@@ -1,8 +1,3 @@
-/* Single swappable site config & monument manifest for Nîmes en l'an 150.
-   - Set showFilmScreen to false to remove the "Le film" screen cleanly in one place.
-   - When a new 3D render arrives, replace website/assets/3d/<id>.jpg
-     and change `is3d: true` + `mediaLabel: "reconstitution 3d"` on that one entry.
-*/
 window.NIMES_SITE_CONFIG = {
   showFilmScreen: false
 };
@@ -195,8 +190,8 @@ window.NIMES_MONUMENTS = [
         text: "Les Romains ont bâti la leur autour d’une tour gauloise plus ancienne."
       },
       {
-        num: "35 m",
-        text: "Sa hauteur en 150, selon les estimations."
+        num: "34 à 36 m",
+        text: "Sa hauteur en 150, environ, selon les estimations."
       },
       {
         num: "1601",
@@ -341,11 +336,11 @@ window.NIMES_MONUMENTS = [
       },
       {
         img: "assets/docs/portes_baldus.webp",
-        year: "19e s.",
+        year: "XIXe\u00a0s.",
         author: "Édouard Baldus",
         title: "La porte d’Auguste à Nîmes",
-        licence: "CC0 1.0, Getty",
-        url: "https://www.rawpixel.com/image/14314379/nimes-porte-dauguste-edouard-baldus",
+        licence: "CC0 1.0, J. Paul Getty Museum",
+        url: "https://www.getty.edu/art/collection/object/108PD9",
         col: "left"
       },
       {

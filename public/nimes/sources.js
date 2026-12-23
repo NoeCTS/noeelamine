@@ -4,7 +4,7 @@
   const DATA = window.NIMES_SOURCES_DATA;
   const DRAWINGS = window.NIMES_DRAWINGS || [];
   const DRAWINGS_NOTE = window.NIMES_DRAWINGS_NOTE ||
-    "Dessins de travail réalisés par IA lors de la construction et du contrôle du modèle 3D, et non des relevés d’archéologues.";
+    "Dessins de travail faits pour construire et contrôler le modèle 3D. Ce ne sont pas des relevés d’archéologues.";
   if (!DATA) return;
 
   const GRANGENT = DATA.grangentGroup;
@@ -14,6 +14,7 @@
   const filterBtns = Array.from(filtersEl.querySelectorAll(".src-filter-btn"));
   const searchInput = document.getElementById("sourcesSearch");
   const honestyEl = document.getElementById("sourcesHonesty");
+  const drawingsLicenceEl = document.getElementById("sourcesDrawingsLicence");
   const countEl = document.getElementById("sourcesCount");
   const listEl = document.getElementById("sourcesList");
   const drawingsWrap = document.getElementById("sourcesDrawingsWrap");
@@ -39,7 +40,6 @@
     porte_auguste: "porte-auguste.html"
   };
 
-  // In general archive "Dessins de travail", show folders 5, 6, 7 first, then monuments 1..4
   const DRAWING_FOLDER_ORDER = [
     { key: "5_roman_town", label: "ville romaine en 150" },
     { key: "6_city_today", label: "nîmes aujourd’hui" },
@@ -50,7 +50,6 @@
     { key: "4_maison_carree_forum", label: "maison carrée" }
   ];
 
-  // General archive drawings (folders 5, 6, 7) also appear as rows under "Tout"
   const GENERAL_DRAWING_FOLDERS = new Set(["5_roman_town", "6_city_today", "7_light_and_camera"]);
 
   const qs = new URLSearchParams(window.location.search);
@@ -64,7 +63,6 @@
 
   if (state.query) searchInput.value = state.query;
 
-  // "Fermer" returns to the page the visitor came from
   if (state.place !== "all" && PLACE_FALLBACK_FILE[state.place]) {
     closeLink.setAttribute("href", PLACE_FALLBACK_FILE[state.place]);
   }
@@ -82,6 +80,10 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function fmtOrdinalsHtml(s) {
+    return esc(s).replace(/\b(XIX|[0-9]+)e\b/g, "$1<sup>e</sup>");
   }
 
   function norm(s) {
@@ -120,8 +122,30 @@
         ? `<a class="drawing-credit-link" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
         : `<span>${label}</span>`;
     });
-    const prefix = credits.length > 1 ? "Images intégrées : " : "Image intégrée : ";
-    return `<p class="drawing-credits">${prefix}${parts.join(" ; ")}</p>`;
+    const prefix = credits.length > 1 ? "Images intégrées\u00a0: " : "Image intégrée\u00a0: ";
+    return `<p class="drawing-credits">${prefix}${parts.join("\u00a0; ")}</p>`;
+  }
+
+  const backdropEls = Array.from(document.body.children).filter(
+    (el) => el !== lb && el.tagName !== "SCRIPT"
+  );
+
+  function getLightboxFocusables() {
+    if (!lb) return [];
+    const sel = 'button:not([disabled]):not([hidden]), a[href]:not([hidden]), [tabindex]:not([tabindex="-1"]):not([hidden])';
+    return Array.from(lb.querySelectorAll(sel)).filter((el) => {
+      if (el.closest("[hidden]")) return false;
+      const cs = window.getComputedStyle(el);
+      return cs.display !== "none" && cs.visibility !== "hidden" && el.offsetParent !== null;
+    });
+  }
+
+  function setBackgroundInert(on) {
+    backdropEls.forEach((el) => {
+      el.inert = Boolean(on);
+      if (on) el.setAttribute("aria-hidden", "true");
+      else el.removeAttribute("aria-hidden");
+    });
   }
 
   function openDrawingLightbox(d, trigger, viaKeyboard) {
@@ -131,7 +155,7 @@
     lbImg.alt = `${d.title} — ${d.caption}`;
     lbYear.textContent = "dessin de travail";
     lbTitle.textContent = d.title;
-    lbSub.textContent = `${d.caption} ${d.learned} Base de données : ${d.basis}.`;
+    lbSub.textContent = `${d.caption} ${d.learned} Base de données\u00a0: ${d.basis}.`;
     if (d.credits && d.credits.length) {
       const links = d.credits.map((c) => {
         const txt = `${esc(c.author)} (${esc(c.licence)})`;
@@ -139,23 +163,30 @@
           ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${txt}</a>`
           : `<span>${txt}</span>`;
       });
-      lbCredits.innerHTML = `Image intégrée : ${links.join(" ; ")}`;
+      const prefix = d.credits.length > 1 ? "Images intégrées\u00a0: " : "Image intégrée\u00a0: ";
+      lbCredits.innerHTML = `${prefix}${links.join("\u00a0; ")}`;
       lbCredits.hidden = false;
     } else {
       lbCredits.hidden = true;
       lbCredits.innerHTML = "";
     }
+    setBackgroundInert(true);
     lb.hidden = false;
     document.body.style.overflow = "hidden";
-    if (viaKeyboard) lbClose.focus();
-    else lb.focus({ preventScroll: true });
+    if (viaKeyboard) {
+      const f = getLightboxFocusables();
+      (f[0] || lbClose).focus();
+    } else {
+      lb.focus({ preventScroll: true });
+    }
   }
 
   function closeLightbox() {
     if (!lb || lb.hidden) return;
     lb.hidden = true;
     document.body.style.overflow = "";
-    if (lastTrigger) lastTrigger.focus();
+    setBackgroundInert(false);
+    if (lastTrigger && typeof lastTrigger.focus === "function") lastTrigger.focus();
   }
 
   if (lb && lbClose) {
@@ -164,7 +195,37 @@
       if (e.target === lb) closeLightbox();
     });
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeLightbox();
+      if (lb.hidden) return;
+      if (e.key === "Escape") {
+        closeLightbox();
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusables = getLightboxFocusables();
+        if (!focusables.length) {
+          e.preventDefault();
+          lb.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (!lb.contains(active) || active === lb) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+          return;
+        }
+        if (e.shiftKey && active === first) {
+          e.preventDefault();
+          last.focus();
+          return;
+        }
+        if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+          return;
+        }
+      }
     });
   }
 
@@ -180,6 +241,7 @@
 
   function renderDrawingsView(qNorm) {
     honestyEl.textContent = DRAWINGS_NOTE;
+    if (drawingsLicenceEl) drawingsLicenceEl.hidden = false;
     listEl.hidden = true;
     listEl.innerHTML = "";
     moreWrap.hidden = true;
@@ -205,7 +267,7 @@
           <div class="drawings-gallery">
             ${items.map((d) => `
               <figure class="drawing-tile">
-                <button type="button" class="drawing-thumb-btn" data-src-drawing="${esc(d.id)}" aria-label="Agrandir le dessin : ${esc(d.title)}">
+                <button type="button" class="drawing-thumb-btn" data-src-drawing="${esc(d.id)}" aria-label="Agrandir le dessin\u00a0: ${esc(d.title)}">
                   <img class="drawing-thumb-img" src="${esc(d.img)}" alt="${esc(d.title)}" loading="lazy">
                 </button>
                 <figcaption class="drawing-tile-cap">
@@ -239,11 +301,11 @@
     }
 
     honestyEl.textContent = "Aucun historien n’a encore vérifié ces reconstitutions 3D.";
+    if (drawingsLicenceEl) drawingsLicenceEl.hidden = true;
     listEl.hidden = false;
     drawingsWrap.hidden = true;
     drawingsWrap.innerHTML = "";
 
-    // Filter Grangent 1819 plates by monument & search query
     const matchingPlates = (GRANGENT.children || []).filter((ch) => {
       if (state.place !== "all" && ch.pl !== state.place) return false;
       return matchesQuery(ch, qNorm) || (qNorm && matchesQuery(GRANGENT, qNorm));
@@ -254,7 +316,6 @@
       return matchesQuery(e, qNorm);
     });
 
-    // Under "Tout", include the 32 general-archive working drawings (folders 5, 6, 7) too
     const generalDrawings = state.place === "all"
       ? DRAWINGS.filter((d) => GENERAL_DRAWING_FOLDERS.has(d.folder) && matchesDrawingQuery(d, qNorm))
       : [];
@@ -270,7 +331,6 @@
 
     const parts = [];
 
-    // Expandable 1819 Grangent group row
     if (matchingPlates.length > 0) {
       const nPl = matchingPlates.length;
       const groupTitle = state.place === "all"
@@ -310,12 +370,12 @@
     visible.forEach((row) => {
       if (row.kind === "entry") {
         const item = row.item;
-        const yearText = item.y ? esc(item.y) : "";
+        const yearHtml = item.y ? fmtOrdinalsHtml(item.y) : "";
         parts.push(`
           <li class="source-row">
-            <span class="source-year">${yearText}</span>
-            <div class="source-title-col">${esc(item.t)}</div>
-            <div class="source-author-col">${esc(item.a)}</div>
+            <span class="source-year">${yearHtml}</span>
+            <div class="source-title-col">${fmtOrdinalsHtml(item.t)}</div>
+            <div class="source-author-col">${fmtOrdinalsHtml(item.a)}</div>
             <div class="source-lic-col">${renderLicence(item)}</div>
           </li>
         `);
@@ -326,7 +386,7 @@
               ? `<a class="source-lic-link" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.author)}, ${esc(c.licence)}</a>`
               : `<span>${esc(c.author)}, ${esc(c.licence)}</span>`
             ).join("<br>")
-          : `<span class="source-tag-3d">Dessin de travail (IA)</span>`;
+          : `<span class="source-tag-3d">Dessin de travail</span>`;
         parts.push(`
           <li class="source-row">
             <span class="source-year">2026</span>
@@ -334,7 +394,7 @@
               <div>${esc(d.title)}</div>
               <button type="button" class="source-group-toggle" data-row-drawing="${esc(d.id)}">Voir le dessin</button>
             </div>
-            <div class="source-author-col">Dessin de travail (IA) — ${esc(d.folderLabel)}</div>
+            <div class="source-author-col">Dessin de travail — ${esc(d.folderLabel)}</div>
             <div class="source-lic-col">${licHtml}</div>
           </li>
         `);

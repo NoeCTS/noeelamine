@@ -43,7 +43,10 @@
 
   <main class="sources-body">
     <div class="sources-lead">
-      <p class="sources-honesty" id="sourcesHonesty">Aucun historien n’a encore vérifié ces reconstitutions 3D.</p>
+      <div class="sources-lead-copy">
+        <p class="sources-honesty" id="sourcesHonesty">Aucun historien n’a encore vérifié ces reconstitutions 3D.</p>
+        <p class="sources-drawings-licence" id="sourcesDrawingsLicence" hidden>Certains dessins contiennent des photos sous licence CC BY ou CC BY-SA. Elles ont été recadrées, redressées, annotées ou superposées au modèle. Les dessins qui contiennent une photo CC BY-SA sont partagés sous la même licence.</p>
+      </div>
       <p class="sources-count" id="sourcesCount" aria-live="polite"></p>
     </div>
 
@@ -55,7 +58,13 @@
     </div>
   </main>
 
-  <!-- Full-screen viewer for working drawings -->
+  <footer class="poster-footer" aria-label="Crédits">
+    <div class="credits-bar">
+      <div class="credits-copy">
+        <p>Caractères&#160;: Nîmes Arcade, dessiné pour ce site, et <a class="credits-inline-link" href="assets/fonts/Archivo-OFL.txt" target="_blank" rel="noopener noreferrer">Archivo</a> (licence SIL OFL 1.1).</p>
+      </div>
+    </div>
+  </footer>
   <div class="doc-lightbox" id="docLightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" tabindex="-1" hidden>
     <div class="lightbox-top">
       <span id="lbYear" class="doc-author"></span>

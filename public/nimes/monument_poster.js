@@ -5,7 +5,7 @@
   const ALL_SHOTS = window.NIMES_SHOTS || {};
   const ALL_DRAWINGS = window.NIMES_DRAWINGS || [];
   const DRAWINGS_NOTE = window.NIMES_DRAWINGS_NOTE ||
-    "Dessins de travail réalisés par IA lors de la construction et du contrôle du modèle 3D, et non des relevés d’archéologues.";
+    "Dessins de travail faits pour construire et contrôler le modèle 3D. Ce ne sont pas des relevés d’archéologues.";
 
   const root = document.getElementById("monumentApp");
   const monId = document.body.getAttribute("data-monument-id");
@@ -33,7 +33,10 @@
       .replace(/"/g, "&quot;");
   }
 
-  // Shot rows for this monument (from shots_data.js; empty on porte-auguste)
+  function fmtOrdinalsHtml(s) {
+    return esc(s).replace(/\b(XIX|[0-9]+)e\b/g, "$1<sup>e</sup>");
+  }
+
   const shotRows = Array.isArray(ALL_SHOTS[mon.id]) ? ALL_SHOTS[mon.id] : [];
   const flatShots = [];
   shotRows.forEach((row) => {
@@ -42,7 +45,6 @@
     });
   });
 
-  // Build Hero HTML (either full-bleed photo hero OR red poster title hero for Maison Carrée)
   const isRedTitleHero = mon.heroType === "red-title";
   const heroHtml = isRedTitleHero
     ? `
@@ -67,7 +69,6 @@
         <a class="mon-close tone-${mon.closeTone}" href="index.html#archives">fermer</a>
       </section>`;
 
-  // Build Shots flow HTML (1 full-width, 2 side-by-side sharing exact height, 1 full-width...)
   let shotCursor = 0;
   const shotsRowsHtml = shotRows.map((row) => {
     if (row.length === 1) {
@@ -98,14 +99,12 @@
 
   const shotsSectionHtml = flatShots.length
     ? `
-      <!-- 2. BIG 150 SHOTS ON RED (Full-bleed / equal-height pairs, click for fullscreen) -->
       <section class="mon-shots${isRedTitleHero ? " is-after-red-hero" : ""}" id="vues" aria-label="Vues en 3D en l’an 150">
         ${shotsRowsHtml}
         <p class="shots-honesty">Aucun historien n’a encore vérifié ces reconstitutions.</p>
       </section>`
     : "";
 
-  // Split archival docs into left column, right column, and full-width plates
   const leftDocs = [];
   const rightDocs = [];
   const wideDocs = [];
@@ -120,7 +119,7 @@
     return `
       <button type="button" class="doc-btn" data-doc-idx="${d._idx}" aria-label="Ouvrir ${esc(d.title)}, ${esc(d.year)}, ${esc(d.author)}">
         <img class="doc-img" src="${esc(d.img)}" alt="${esc(d.year)}, ${esc(d.title)}, ${esc(d.author)}" loading="lazy">
-        <span class="doc-year">${esc(d.year)}</span>
+        <span class="doc-year">${fmtOrdinalsHtml(d.year)}</span>
         <span class="doc-author">${esc(d.author)}</span>
       </button>`;
   }
@@ -136,7 +135,6 @@
     ? `<div class="docs-wide-stack">${wideDocs.map(docCardHtml).join("")}</div>`
     : "";
 
-  // Working drawings for this monument (folders 1..4)
   const monDrawings = ALL_DRAWINGS
     .filter((d) => d.monumentId === mon.id)
     .map((d, idx) => Object.assign({ _didx: idx }, d));
@@ -151,14 +149,14 @@
         ? `<a class="drawing-credit-link" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
         : `<span>${label}</span>`;
     });
-    const prefix = credits.length > 1 ? "Images intégrées : " : "Image intégrée : ";
-    return `<p class="drawing-credits">${prefix}${parts.join(" ; ")}</p>`;
+    const prefix = credits.length > 1 ? "Images intégrées\u00a0: " : "Image intégrée\u00a0: ";
+    return `<p class="drawing-credits">${prefix}${parts.join("\u00a0; ")}</p>`;
   }
 
   function drawingFeatureHtml(d) {
     return `
       <figure class="drawing-feature">
-        <button type="button" class="drawing-img-btn" data-drawing-idx="${d._didx}" aria-label="Agrandir le dessin : ${esc(d.title)}">
+        <button type="button" class="drawing-img-btn" data-drawing-idx="${d._didx}" aria-label="Agrandir le dessin\u00a0: ${esc(d.title)}">
           <img class="drawing-feature-img" src="${esc(d.img)}" alt="${esc(d.title)} — ${esc(d.caption)}" loading="lazy">
         </button>
         <figcaption class="drawing-figcap">
@@ -172,7 +170,7 @@
   function drawingGalleryHtml(d) {
     return `
       <figure class="drawing-tile">
-        <button type="button" class="drawing-thumb-btn" data-drawing-idx="${d._didx}" aria-label="Agrandir le dessin : ${esc(d.title)}">
+        <button type="button" class="drawing-thumb-btn" data-drawing-idx="${d._didx}" aria-label="Agrandir le dessin\u00a0: ${esc(d.title)}">
           <img class="drawing-thumb-img" src="${esc(d.img)}" alt="${esc(d.title)}" loading="lazy">
         </button>
         <figcaption class="drawing-tile-cap">
@@ -184,7 +182,6 @@
 
   const drawingsSectionHtml = monDrawings.length
     ? `
-      <!-- DESSINS DE TRAVAIL ON BONE -->
       <section class="mon-drawings" id="dessins" aria-labelledby="drawingsTitle">
         <h2 id="drawingsTitle" class="drawings-banner">dessins de travail</h2>
         <p class="drawings-note">${esc(DRAWINGS_NOTE)}</p>
@@ -200,8 +197,6 @@
     <main>
       ${heroHtml}
       ${shotsSectionHtml}
-
-      <!-- HISTORY ON BONE (3 big red figures + short facts in ink) -->
       <section class="mon-history" aria-label="Histoire">
         <ul class="history-rows">
           ${mon.history.map((row) => `
@@ -211,8 +206,6 @@
             </li>`).join("")}
         </ul>
       </section>
-
-      <!-- LES SOURCES ON RED -->
       <section class="mon-sources" aria-labelledby="sourcesTitle">
         <h2 id="sourcesTitle" class="sources-banner">les sources</h2>
         ${twoColHtml}
@@ -223,9 +216,7 @@
       </section>
 
       ${drawingsSectionHtml}
-
-      <!-- SUIVANT + NEXT MONUMENT WITH ITS ARCH -->
-      <a class="mon-next" href="${nextMon.file}" aria-label="Monument suivant : ${esc(nextMon.name)}">
+      <a class="mon-next" href="${nextMon.file}" aria-label="Monument suivant\u00a0: ${esc(nextMon.name)}">
         <div class="mon-next-copy">
           <span class="mon-next-kicker">suivant</span>
           <span class="mon-next-name">${nextMon.name}</span>
@@ -235,8 +226,6 @@
         </span>
       </a>
     </main>
-
-    <!-- FULL-SCREEN VIEWER (Shots with optional 'aujourd'hui' slider, Archival Docs, Working Drawings) -->
     <div class="doc-lightbox" id="docLightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" tabindex="-1" hidden>
       <div class="lightbox-top">
         <span id="lbYear" class="doc-author"></span>
@@ -262,7 +251,6 @@
     </div>
   `;
 
-  // Subtle rise-and-appear once for each shot (disabled under prefers-reduced-motion)
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const shotEls = Array.from(root.querySelectorAll(".shot-item"));
   if (!reducedMotion && "IntersectionObserver" in window && shotEls.length) {
@@ -280,9 +268,6 @@
     shotEls.forEach((el) => el.classList.add("is-shown"));
   }
 
-  // =========================================================================
-  // FULL-SCREEN LIGHTBOX (Shots + optional "aujourd'hui" slider, Docs, Drawings)
-  // =========================================================================
   const lb = document.getElementById("docLightbox");
   const lbImg = document.getElementById("lbImg");
   const lbShotMount = document.getElementById("lbShotMount");
@@ -384,7 +369,6 @@
       return { setSplit: applySplit, getSplit: () => split };
     }
 
-    // Pure AD 150 view (default on open — 2026 image not loaded until "aujourd'hui" is pressed)
     lbShotMount.innerHTML = `
       <div class="vue-stage-box is-lightbox" style="--vue-ar:${ar.toFixed(6)}">
         <img class="vue-img" src="${esc(shot.img)}" width="${shot.w}" height="${shot.h}" alt="${esc(shot.title)}, en l’an 150" draggable="false">
@@ -422,7 +406,6 @@
 
     lbSliderCtrl = mountLightboxShot(shot, false, 100);
 
-    // Preload next shot's 150 image lazily
     const nextShot = flatShots[(currentShotIdx + 1) % flatShots.length];
     if (nextShot) preloadUrl(nextShot.img);
   }
@@ -433,7 +416,6 @@
     if (!shot || !shot.now) return;
 
     if (!shotCompareActive) {
-      // First press: activate slider at 50% (150 left / 2026 right)
       shotCompareActive = true;
       shotSplit = 50;
       lbSliderCtrl = mountLightboxShot(shot, true, 50);
@@ -441,10 +423,8 @@
       lbToday.classList.add("is-active");
       lbSub.textContent = "Glissez la ligne verticale pour comparer 150 et 2026. Aucun historien n’a encore vérifié ces reconstitutions.";
     } else if (shotSplit > 5) {
-      // Second press: show full 2026
       lbSliderCtrl.setSplit(0);
     } else {
-      // Third press: return to pure 150
       shotCompareActive = false;
       shotSplit = 100;
       lbSliderCtrl = mountLightboxShot(shot, false, 100);
@@ -454,12 +434,35 @@
     }
   }
 
+  const lbBackdrop = root.querySelector("main");
+
+  function getLightboxFocusables() {
+    const sel = 'button:not([disabled]):not([hidden]), a[href]:not([hidden]), [tabindex]:not([tabindex="-1"]):not([hidden])';
+    return Array.from(lb.querySelectorAll(sel)).filter((el) => {
+      if (el.closest("[hidden]")) return false;
+      const cs = window.getComputedStyle(el);
+      return cs.display !== "none" && cs.visibility !== "hidden" && el.offsetParent !== null;
+    });
+  }
+
+  function setBackgroundInert(on) {
+    if (!lbBackdrop) return;
+    lbBackdrop.inert = Boolean(on);
+    if (on) lbBackdrop.setAttribute("aria-hidden", "true");
+    else lbBackdrop.removeAttribute("aria-hidden");
+  }
+
   function showLightbox(trigger, viaKeyboard) {
     lastTrigger = trigger || null;
+    setBackgroundInert(true);
     lb.hidden = false;
     document.body.style.overflow = "hidden";
-    if (viaKeyboard) lbClose.focus();
-    else lb.focus({ preventScroll: true });
+    if (viaKeyboard) {
+      const f = getLightboxFocusables();
+      (f[0] || lbClose).focus();
+    } else {
+      lb.focus({ preventScroll: true });
+    }
   }
 
   function openShot(idx, trigger, viaKeyboard) {
@@ -479,7 +482,7 @@
     lbImg.hidden = false;
     lbImg.src = d.img;
     lbImg.alt = `${d.year}, ${d.title}, ${d.author}`;
-    lbYear.textContent = d.year;
+    lbYear.innerHTML = fmtOrdinalsHtml(d.year);
     lbTitle.className = "lightbox-title";
     lbTitle.textContent = d.title;
     lbSub.textContent = `${d.author}, ${d.licence}`;
@@ -508,7 +511,7 @@
     lbYear.textContent = "dessin de travail";
     lbTitle.className = "lightbox-title is-plain";
     lbTitle.textContent = d.title;
-    lbSub.textContent = `${d.caption} ${d.learned} Base de données : ${d.basis}.`;
+    lbSub.textContent = `${d.caption} ${d.learned} Base de données\u00a0: ${d.basis}.`;
     if (d.credits && d.credits.length) {
       const links = d.credits.map((c) => {
         const txt = `${esc(c.author)} (${esc(c.licence)})`;
@@ -516,7 +519,8 @@
           ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${txt}</a>`
           : `<span>${txt}</span>`;
       });
-      lbCredits.innerHTML = `Image intégrée : ${links.join(" ; ")}`;
+      const prefix = d.credits.length > 1 ? "Images intégrées\u00a0: " : "Image intégrée\u00a0: ";
+      lbCredits.innerHTML = `${prefix}${links.join("\u00a0; ")}`;
       lbCredits.hidden = false;
     } else {
       lbCredits.hidden = true;
@@ -533,7 +537,8 @@
     lbSliderCtrl = null;
     lbShotMount.innerHTML = "";
     document.body.style.overflow = "";
-    if (lastTrigger) lastTrigger.focus();
+    setBackgroundInert(false);
+    if (lastTrigger && typeof lastTrigger.focus === "function") lastTrigger.focus();
   }
 
   root.querySelectorAll("[data-shot-idx]").forEach((btn) => {
@@ -572,6 +577,33 @@
       closeLightbox();
       return;
     }
+    if (e.key === "Tab") {
+      const focusables = getLightboxFocusables();
+      if (!focusables.length) {
+        e.preventDefault();
+        lb.focus();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (!lb.contains(active) || active === lb) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+        return;
+      }
+      if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+        return;
+      }
+      if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+        return;
+      }
+      return;
+    }
     if (lbMode === "shot" && flatShots.length > 1) {
       if (document.activeElement && document.activeElement.classList.contains("vue-divider")) return;
       if (e.key === "ArrowLeft") { e.preventDefault(); renderLightboxShot(currentShotIdx - 1); }
@@ -584,7 +616,6 @@
     if (img) img.style.objectPosition = window.innerWidth <= 820 ? mon.heroPosMob : mon.heroPos;
   });
 
-  // Deterministic test hooks
   window.__nimesShots = {
     count: () => flatShots.length,
     open: (i) => openShot(typeof i === "number" ? i : 0, root.querySelector("[data-shot-idx]"), false),
