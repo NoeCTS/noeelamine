@@ -255,7 +255,7 @@ sup {
 .archives-stage {
   width: 100%;
   height: 100svh;
-  padding: 2.8vw 4vw 5svh;
+  padding: clamp(38px, 3.4vw, 52px) 4vw 5svh;
   display: flex;
   flex-direction: column;
   will-change: transform, opacity;
@@ -270,6 +270,19 @@ sup {
   white-space: nowrap;
   color: var(--bone);
   flex-shrink: 0;
+}
+
+html[lang="en"] .archives-banner {
+  font-size: 9.0vw;
+}
+
+html[lang="en"] .sources-banner,
+html[lang="en"] .sources-top .sources-banner {
+  font-size: 9.2vw;
+}
+
+html[lang="en"] .drawings-banner {
+  font-size: 5.0vw;
 }
 
 .arch-grid {
@@ -339,14 +352,120 @@ sup {
   color: var(--bone);
 }
 
+.arch-sub {
+  display: block;
+  flex-shrink: 0;
+  margin-top: 0.35vw;
+  font-family: var(--plain);
+  font-size: clamp(14px, 1.02vw, 16px);
+  line-height: 1.28;
+  white-space: normal;
+  color: var(--bone);
+}
+
 .arch-kind {
   display: block;
   flex-shrink: 0;
-  margin-top: 0.5vw;
+  margin-top: 0.45vw;
   font-size: clamp(12px, 0.96vw, 15px);
   line-height: 1.3;
   white-space: nowrap;
   color: var(--bone);
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.42em;
+  font-family: var(--arcade);
+  font-size: clamp(12px, 1.0vw, 15px);
+  line-height: 1.1;
+  color: var(--bone);
+  user-select: none;
+}
+
+.lang-switch.tone-bone {
+  color: var(--bone);
+}
+
+.lang-switch.tone-ink {
+  color: var(--ink);
+}
+
+.lang-switch.tone-ink .lang-link:focus-visible {
+  outline-color: var(--ink);
+}
+
+.lang-current {
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 2px;
+}
+
+.lang-sep {
+  opacity: 0.55;
+}
+
+.lang-link {
+  color: inherit;
+  opacity: 0.78;
+  padding: 2px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.lang-link:hover,
+.lang-link:focus-visible {
+  opacity: 1;
+  border-bottom-color: currentColor;
+}
+
+.home-lang-switch {
+  position: fixed;
+  top: clamp(12px, 1.25vw, 18px);
+  right: 4vw;
+  z-index: 60;
+  transition: color 180ms ease;
+}
+
+.mon-lang-switch {
+  position: absolute;
+  top: clamp(12px, 1.15vw, 16px);
+  right: 4vw;
+  z-index: 4;
+}
+
+.mon-hero .mon-lang-switch {
+  background: var(--ink);
+  color: var(--bone);
+  padding: 6px 10px 7px;
+  border-radius: 0;
+}
+
+.mon-hero .mon-lang-switch .lang-link:focus-visible {
+  outline-color: var(--bone);
+}
+
+.mon-hero-red .mon-lang-switch {
+  position: static;
+}
+
+.mon-red-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: clamp(24px, 3vw, 44px);
+}
+
+.mon-red-bar .mon-red-close {
+  margin-bottom: 0;
+}
+
+.noscript-note {
+  max-width: 64ch;
+  margin: 0 auto;
+  padding: 48px 4vw;
+  font-family: var(--plain);
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .is-arch-moving-wall {
@@ -386,17 +505,20 @@ html.is-arch-returning main {
 }
 
 .mon-hero-title.is-title-hidden,
-.mon-close.is-title-hidden {
+.mon-close.is-title-hidden,
+.mon-lang-switch.is-title-hidden {
   opacity: 0;
 }
 
 .mon-hero-title.is-title-fade-in,
-.mon-close.is-title-fade-in {
+.mon-close.is-title-fade-in,
+.mon-lang-switch.is-title-fade-in {
   transition: opacity 300ms ease;
 }
 
 .mon-hero-title.is-title-fade-out,
-.mon-close.is-title-fade-out {
+.mon-close.is-title-fade-out,
+.mon-lang-switch.is-title-fade-out {
   opacity: 0;
   transition: opacity 150ms ease;
 }
@@ -526,9 +648,48 @@ body.monument-poster-page {
   margin-top: 0;
 }
 
+.mon-hero-title.has-mon-sub {
+  top: clamp(44px, 4.8svh, 60px);
+}
+
+.mon-hero-title.align-right {
+  top: clamp(66px, 6.6svh, 76px);
+}
+
+.mon-hero-title.has-mon-sub .mon-line-1,
+.mon-hero-title.has-mon-sub .mon-line-2 {
+  font-size: calc(var(--word-desk, 5.2vw) * 0.86);
+}
+
+body[data-monument-id="porte-auguste"] .mon-hero-title {
+  right: 9.5vw;
+}
+
+body[data-monument-id="porte-auguste"] .mon-hero-title.has-mon-sub {
+  top: clamp(66px, 6.4svh, 76px);
+}
+
+body[data-monument-id="porte-auguste"] .mon-hero-title.has-mon-sub .mon-line-1,
+body[data-monument-id="porte-auguste"] .mon-hero-title.has-mon-sub .mon-line-2 {
+  font-size: min(3.4vw, 5.2svh);
+}
+
+.mon-sub {
+  display: block;
+  margin-top: clamp(16px, 1.8vw, 28px);
+  font-size: clamp(14px, 1.45vw, 22px);
+  line-height: 1.2;
+}
+
 .mon-era {
   display: block;
   margin-top: clamp(16px, 1.8vw, 28px);
+  font-size: clamp(18px, 2.2vw, 34px);
+  line-height: 1.2;
+}
+
+.mon-hero-title.has-mon-sub .mon-era {
+  margin-top: clamp(8px, 0.9vw, 14px);
   font-size: clamp(18px, 2.2vw, 34px);
   line-height: 1.2;
 }
@@ -576,6 +737,13 @@ body.monument-poster-page {
   margin-top: 0.58em;
 }
 
+.mon-red-sub {
+  display: block;
+  margin-top: clamp(12px, 1.2vw, 20px);
+  font-size: clamp(16px, 1.8vw, 28px);
+  line-height: 1.2;
+}
+
 .mon-red-era {
   display: block;
   margin-top: clamp(22px, 2.4vw, 38px);
@@ -604,6 +772,17 @@ body.monument-poster-page {
 
 .mon-close.tone-bone {
   color: var(--bone);
+}
+
+body[data-monument-id="arenes"] .mon-close {
+  background: var(--ink);
+  color: var(--bone);
+  padding: 7px 12px 6px;
+  border-radius: 0;
+}
+
+body[data-monument-id="arenes"] .mon-close:focus-visible {
+  outline-color: var(--bone);
 }
 
 .mon-close:hover {
@@ -1166,6 +1345,13 @@ html.has-shot-reveal .shot-item.is-shown {
   margin-top: clamp(18px, 2.6vw, 38px);
   font-size: clamp(34px, 5.8vw, 86px);
   line-height: 1.58;
+}
+
+.mon-next-sub {
+  display: block;
+  margin-top: clamp(4px, 0.5vw, 10px);
+  font-size: clamp(14px, 1.5vw, 22px);
+  line-height: 1.25;
 }
 
 .mon-next-arch {
@@ -1733,6 +1919,19 @@ body.sources-poster-page :focus-visible {
     margin-bottom: 28px;
   }
 
+  html[lang="en"] .archives-banner {
+    font-size: 8.6vw;
+  }
+
+  html[lang="en"] .sources-banner,
+  html[lang="en"] .sources-top .sources-banner {
+    font-size: 8.8vw;
+  }
+
+  html[lang="en"] .drawings-banner {
+    font-size: 5.5vw;
+  }
+
   .arch-grid {
     grid-template-columns: 1fr;
     gap: 44px;
@@ -1756,16 +1955,63 @@ body.sources-poster-page :focus-visible {
     white-space: normal;
   }
 
+  .arch-sub {
+    margin-top: 4px;
+    font-size: 15px;
+    white-space: normal;
+  }
+
   .arch-kind {
     margin-top: 6px;
     font-size: 14px;
     white-space: normal;
   }
 
+  .lang-switch {
+    font-size: 13px;
+  }
+
+  .home-lang-switch,
+  .mon-lang-switch {
+    top: 14px;
+    right: 20px;
+  }
+
   .mon-hero-title {
-    top: 30px;
+    top: 48px;
     left: 20px;
     right: 20px;
+  }
+
+  .mon-hero-title.has-mon-sub,
+  .mon-hero-title.align-right,
+  body[data-monument-id="porte-auguste"] .mon-hero-title.has-mon-sub {
+    top: 48px;
+    left: 20px;
+    right: 20px;
+  }
+
+  .mon-hero-title.has-mon-sub .mon-line-1,
+  .mon-hero-title.has-mon-sub .mon-line-2,
+  body[data-monument-id="porte-auguste"] .mon-hero-title.has-mon-sub .mon-line-1,
+  body[data-monument-id="porte-auguste"] .mon-hero-title.has-mon-sub .mon-line-2 {
+    font-size: calc(var(--word-mob, 10vw) * 0.88);
+  }
+
+  .mon-sub {
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .mon-hero-title.has-mon-sub .mon-era {
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1.2;
+  }
+
+  body[data-monument-id="arenes"] .mon-close {
+    padding: 6px 10px 5px;
   }
 
   .mon-hero-title.align-right {

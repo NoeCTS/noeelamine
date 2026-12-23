@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sources, Nîmes in AD 150</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="alternate" hreflang="fr" href="https://noeelamine.com/nimes/sources.html">
+  <link rel="alternate" hreflang="en" href="https://noeelamine.com/nimes/en/sources.html">
+  <link rel="alternate" hreflang="x-default" href="https://noeelamine.com/nimes/sources.html">
+  <link rel="stylesheet" href="../poster.css">
+</head>
+<body class="sources-poster-page">
+  <a class="skip-link" href="#sourcesList">Skip to the list of sources</a>
+
+  <header class="sources-top">
+    <div class="sources-top-bar">
+      <a class="sources-close" id="sourcesClose" href="index.html#archives">close</a>
+      <nav class="lang-switch tone-bone" aria-label="Language">
+        <a class="lang-link" href="../sources.html" data-lang-base="../sources.html" hreflang="fr" lang="fr" aria-label="Français">fr</a><span class="lang-sep" aria-hidden="true">/</span><span class="lang-current" aria-current="page">en</span>
+      </nav>
+    </div>
+
+    <h1 class="sources-banner">the sources</h1>
+
+    <div class="sources-controls">
+      <nav class="sources-filters" id="sourcesFilters" aria-label="Filter by monument">
+        <button type="button" class="src-filter-btn is-active" data-place="all" aria-pressed="true">all</button>
+        <button type="button" class="src-filter-btn" data-place="arena" aria-pressed="false">les arènes</button>
+        <button type="button" class="src-filter-btn" data-place="sanctuary" aria-pressed="false">la fontaine</button>
+        <button type="button" class="src-filter-btn" data-place="tour_magne" aria-pressed="false">tour magne</button>
+        <button type="button" class="src-filter-btn" data-place="maison_carree" aria-pressed="false">maison carrée</button>
+        <button type="button" class="src-filter-btn" data-place="porte_auguste" aria-pressed="false">porte d’auguste</button>
+        <button type="button" class="src-filter-btn" data-place="drawings" aria-pressed="false">working drawings</button>
+      </nav>
+
+      <div class="sources-search-wrap">
+        <label class="sr-only" for="sourcesSearch">Search for a source</label>
+        <input
+          type="search"
+          id="sourcesSearch"
+          class="sources-search"
+          placeholder="Search for a document or author"
+          autocomplete="off"
+        >
+      </div>
+    </div>
+  </header>
+
+  <main class="sources-body">
+    <noscript><p class="noscript-note">Enable JavaScript to browse and filter the list of sources.</p></noscript>
+    <div class="sources-lead">
+      <div class="sources-lead-copy">
+        <p class="sources-honesty" id="sourcesHonesty">No historian has checked these 3D reconstructions yet.</p>
+        <p class="sources-drawings-licence" id="sourcesDrawingsLicence" hidden>Some drawings include photographs under a CC BY or CC BY-SA licence. They have been cropped, rectified, annotated or overlaid on the model. Drawings that include a CC BY-SA photograph are shared under the same licence.</p>
+      </div>
+      <p class="sources-count" id="sourcesCount" aria-live="polite"></p>
+    </div>
+
+    <ul class="sources-list" id="sourcesList"></ul>
+    <div class="sources-drawings-wrap" id="sourcesDrawingsWrap" hidden></div>
+
+    <div class="sources-more-wrap" id="sourcesMoreWrap" hidden>
+      <button type="button" class="sources-more-btn" id="sourcesMoreBtn">show more</button>
+    </div>
+  </main>
+
+  <footer class="poster-footer" aria-label="Credits">
+    <div class="credits-bar">
+      <div class="credits-copy">
+        <p>Typefaces: Nîmes Arcade, drawn for this site, and <a class="credits-inline-link" href="../assets/fonts/Archivo-OFL.txt" target="_blank" rel="noopener noreferrer">Archivo</a> (SIL OFL 1.1 licence).</p>
+      </div>
+    </div>
+  </footer>
+  <div class="doc-lightbox" id="docLightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" tabindex="-1" hidden>
+    <div class="lightbox-top">
+      <span id="lbYear" class="lightbox-counter"></span>
+      <button type="button" class="lightbox-close" id="lbClose">close</button>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lbImg" src="" alt="">
+    </div>
+    <div class="lightbox-meta">
+      <div class="lightbox-copy">
+        <p id="lbTitle" class="lightbox-title is-plain"></p>
+        <p id="lbSub" class="lightbox-sub"></p>
+        <p id="lbCredits" class="lightbox-credits" hidden></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="../sources_data.js"></script>
+  <script src="../drawings_data.js"></script>
+  <script src="../lang/en.js"></script>
+  <script src="../lang/i18n.js"></script>
+  <script src="../sources.js"></script>
+</body>
+</html>

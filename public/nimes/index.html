@@ -4,12 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nîmes en l’an 150 — Reconstitution en 3D</title>
-  <script>try{var r=sessionStorage.getItem("nimes_arch_return");if(r&&!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){var d=JSON.parse(r);if(d&&(Date.now()-Number(d.ts||0))<8000){document.documentElement.classList.add("is-arch-returning");var f=sessionStorage.getItem("nimes_arch_frame");if(f){var fd=JSON.parse(f);if(fd&&fd.url&&(Date.now()-Number(fd.ts||0))<8000){var s=document.createElement("style");s.id="archHoldStyle";s.textContent="html.is-arch-returning::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;background:#120d0a url('"+fd.url+"') 0 0 / 100% 100% no-repeat}";document.head.appendChild(s);}}}}}catch(_){}</script>
+  <script>try{var r=sessionStorage.getItem("nimes_arch_return");if(r&&!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){var d=JSON.parse(r);if(d&&(Date.now()-Number(d.ts||0))<8000){document.documentElement.classList.add("is-arch-returning");var f=sessionStorage.getItem("nimes_arch_frame");if(f){var fd=JSON.parse(f);if(fd&&fd.url&&(Date.now()-Number(fd.ts||0))<8000){var s=document.createElement("style");s.id="archHoldStyle";s.textContent="html.is-arch-returning::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;background:#120d0a url('"+fd.url+"') 0 0 / 100% 100% no-repeat}";document.head.appendChild(s);}}setTimeout(function(){document.documentElement.classList.remove("is-arch-returning","is-arch-arriving");var e=document.getElementById("archHoldStyle");if(e)e.remove();},3000);}}}catch(_){}</script>
   <meta name="robots" content="noindex, nofollow">
+  <link rel="alternate" hreflang="fr" href="https://noeelamine.com/nimes/">
+  <link rel="alternate" hreflang="en" href="https://noeelamine.com/nimes/en/">
+  <link rel="alternate" hreflang="x-default" href="https://noeelamine.com/nimes/">
   <link rel="stylesheet" href="poster.css">
 </head>
 <body class="home-poster-page">
   <a class="skip-link" href="#archives">Aller aux archives</a>
+  <nav class="lang-switch home-lang-switch tone-bone" aria-label="Langue">
+    <span class="lang-current" aria-current="page">fr</span><span class="lang-sep" aria-hidden="true">/</span><a class="lang-link" href="en/index.html" data-lang-base="en/index.html" hreflang="en" lang="en" aria-label="English">en</a>
+  </nav>
 
   <main id="top">
     <h1 class="sr-only">Nîmes en l’an 150 — Reconstitution en 3D</h1>
@@ -75,6 +81,8 @@
   <script src="opening/artwork_data.js"></script>
   <script src="monuments_data.js"></script>
   <script src="shots_data.js"></script>
+  <script src="lang/fr.js"></script>
+  <script src="lang/i18n.js"></script>
   <script src="arch_move.js"></script>
   <script src="home.js"></script>
 </body>

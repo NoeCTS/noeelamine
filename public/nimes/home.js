@@ -5,7 +5,9 @@
   const MONUMENTS = window.NIMES_MONUMENTS || [];
   const CFG = window.NIMES_SITE_CONFIG || { showFilmScreen: true };
   const MEDIA = window.NIMES_MEDIA || null;
+  const I18N = window.NIMES_I18N || null;
   if (!ART || !MONUMENTS.length) return;
+  const t = (k, fallback) => (I18N && I18N.t(k)) || fallback;
 
   function syncEffDpr() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -113,13 +115,15 @@
   sheetSvg.innerHTML = ART.sheetInner;
   stillSheetSvg.innerHTML = ART.sheetInner;
 
-  const skyMarkup = `<svg class="sky-title-svg" viewBox="${ART.skyTitleViewBox}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Nîmes en l’an 150, reconstitution en 3D">${ART.skyTitleInner}</svg>`;
+  const skyAria = t("homeSkyAria", "Nîmes en l’an 150, reconstitution en 3D");
+  const skyMarkup = `<svg class="sky-title-svg" viewBox="${ART.skyTitleViewBox}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="${skyAria}">${ART.skyTitleInner}</svg>`;
   skyTitleWrap.innerHTML = skyMarkup;
   stillSkyTitleWrap.innerHTML = skyMarkup;
 
+  const hintMobVB = ART.hintMobViewBox || "986 671 184 27";
   hintWrap.innerHTML = `
     <svg class="hint-svg hint-desk-svg" id="hintSvg" preserveAspectRatio="none" aria-hidden="true">${ART.hintInner}</svg>
-    <svg class="hint-mob-svg" viewBox="986 671 184 27" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${ART.hintInner}</svg>`;
+    <svg class="hint-mob-svg" viewBox="${hintMobVB}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${ART.hintInner}</svg>`;
   const hintSvg = document.getElementById("hintSvg");
   const wordGroups = [sheetSvg.querySelector(".art-word"), stillSheetSvg.querySelector(".art-word")];
 
@@ -163,6 +167,26 @@
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function smoothstep(a, b, x) { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
 
+  const langSwitchEl = document.querySelector(".home-lang-switch");
+  const archivesEl = document.getElementById("archives");
+
+  function syncHomeLangTone(p) {
+    if (!langSwitchEl) return;
+    let useInk = false;
+    if (isReduced()) {
+      const stillArenes = document.querySelector(".still-arenes");
+      if (stillArenes) {
+        const r = stillArenes.getBoundingClientRect();
+        useInk = r.top <= 40 && r.bottom > 60;
+      }
+    } else {
+      const archTop = archivesEl ? archivesEl.getBoundingClientRect().top : 99999;
+      useInk = p >= 0.44 && archTop > 48;
+    }
+    langSwitchEl.classList.toggle("tone-ink", useInk);
+    langSwitchEl.classList.toggle("tone-bone", !useInk);
+  }
+
   function renderArchProgress(p) {
     p = clamp01(p);
     hintWrap.style.opacity = (1 - smoothstep(0.015, 0.075, p)).toFixed(3);
@@ -188,6 +212,7 @@
       sceneSheet.style.visibility = "hidden";
       if (arenesPhoto) arenesPhoto.style.transform = "";
     }
+    syncHomeLangTone(p);
   }
 
   function readRunwayProgress() {
@@ -197,12 +222,12 @@
 
   let rafPending = false;
   function onScroll() {
-    if (isReduced()) return;
     if (rafPending) return;
     rafPending = true;
     window.requestAnimationFrame(() => {
       rafPending = false;
-      renderArchProgress(readRunwayProgress());
+      if (isReduced()) syncHomeLangTone(0);
+      else renderArchProgress(readRunwayProgress());
     });
   }
 
@@ -213,12 +238,13 @@
   function archImgHtml(m) {
     const hm = MEDIA && MEDIA.heroes && MEDIA.heroes[m.id];
     const arch = hm && hm.arch && hm.arch.variants && hm.arch.variants.length ? hm.arch : null;
+    const alt = m.subtitle ? `${m.name}, ${m.subtitle}, ${m.mediaLabel}` : `${m.name}, ${m.mediaLabel}`;
     if (arch) {
-      return `<img src="${arch.img}" srcset="${srcsetOf(arch.variants)}" sizes="(max-width: 820px) calc(100vw - 40px), 46vh" width="${arch.w}" height="${arch.h}" loading="lazy" decoding="async" alt="${m.name}, ${m.mediaLabel}" style="object-position:${m.archPos}">`;
+      return `<img src="${arch.img}" srcset="${srcsetOf(arch.variants)}" sizes="(max-width: 820px) calc(100vw - 40px), 46vh" width="${arch.w}" height="${arch.h}" loading="lazy" decoding="async" alt="${alt}" style="object-position:${m.archPos}">`;
     }
     const w = (hm && hm.w) || 1600;
     const h = (hm && hm.h) || 1000;
-    return `<img src="${m.img}" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${m.name}, ${m.mediaLabel}" style="object-position:${m.archPos}">`;
+    return `<img src="${m.img}" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${alt}" style="object-position:${m.archPos}">`;
   }
 
   function renderArches() {
@@ -228,6 +254,7 @@
           ${archImgHtml(m)}
         </span>
         <span class="arch-name">${m.name}</span>
+        ${m.subtitle ? `<span class="arch-sub">${m.subtitle}</span>` : ""}
         <span class="arch-kind">${m.mediaLabel}</span>
       </a>
     `).join("");
@@ -323,6 +350,8 @@
   computeLayout();
   renderArches();
   if (!isReduced()) renderArchProgress(readRunwayProgress());
+  else syncHomeLangTone(0);
+  if (I18N) I18N.syncLangSwitch();
   maybeRunReturnMove();
 
   window.addEventListener("scroll", onScroll, { passive: true });

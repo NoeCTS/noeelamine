@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nîmes in AD 150, 3D reconstruction</title>
+  <script>try{var r=sessionStorage.getItem("nimes_arch_return");if(r&&!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){var d=JSON.parse(r);if(d&&(Date.now()-Number(d.ts||0))<8000){document.documentElement.classList.add("is-arch-returning");var f=sessionStorage.getItem("nimes_arch_frame");if(f){var fd=JSON.parse(f);if(fd&&fd.url&&(Date.now()-Number(fd.ts||0))<8000){var s=document.createElement("style");s.id="archHoldStyle";s.textContent="html.is-arch-returning::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;background:#120d0a url('"+fd.url+"') 0 0 / 100% 100% no-repeat}";document.head.appendChild(s);}}setTimeout(function(){document.documentElement.classList.remove("is-arch-returning","is-arch-arriving");var e=document.getElementById("archHoldStyle");if(e)e.remove();},3000);}}}catch(_){}</script>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="alternate" hreflang="fr" href="https://noeelamine.com/nimes/">
+  <link rel="alternate" hreflang="en" href="https://noeelamine.com/nimes/en/">
+  <link rel="alternate" hreflang="x-default" href="https://noeelamine.com/nimes/">
+  <link rel="stylesheet" href="../poster.css">
+</head>
+<body class="home-poster-page">
+  <a class="skip-link" href="#archives">Skip to the archives</a>
+  <nav class="lang-switch home-lang-switch tone-bone" aria-label="Language">
+    <a class="lang-link" href="../index.html" data-lang-base="../index.html" hreflang="fr" lang="fr" aria-label="Français">fr</a><span class="lang-sep" aria-hidden="true">/</span><span class="lang-current" aria-current="page">en</span>
+  </nav>
+
+  <main id="top">
+    <h1 class="sr-only">Nîmes in AD 150, 3D reconstruction</h1>
+    <div class="interactive-opening" id="interactiveOpening">
+      <div class="scroll-runway" id="scrollRunway" aria-label="Opening of Nîmes in AD 150">
+        <div class="stage" id="stage">
+          <section class="scene-arenes" aria-label="Les Arènes in AD 150">
+            <picture class="arenes-picture" id="openingPicture">
+              <img
+                class="arenes-photo"
+                id="openingPhoto"
+                src="../opening/assets/arenes_150.jpg"
+                width="1600"
+                height="960"
+                fetchpriority="high"
+                decoding="async"
+                alt="Facade of Les Arènes in Nîmes in AD 150, 3D reconstruction"
+              >
+            </picture>
+            <div class="sky-title-wrap" id="skyTitleWrap"></div>
+          </section>
+
+          <section class="scene-sheet" id="sceneSheet" aria-label="Nîmes">
+            <svg class="sheet-svg" id="sheetSvg" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="hint-wrap" id="hintWrap" aria-hidden="true"></div>
+            <p class="sr-only">Nîmes. Scroll down to pass through the arches towards Les Arènes in AD 150.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div class="reduced-screens" id="reducedScreens" aria-label="Opening in still views">
+      <section class="still-screen still-artwork" aria-label="Nîmes">
+        <picture class="arenes-picture" id="stillArtPicture">
+          <img class="arenes-photo" src="../opening/assets/arenes_150.jpg" width="1600" height="960" loading="lazy" decoding="async" alt="" aria-hidden="true">
+        </picture>
+        <svg class="sheet-svg" id="stillSheetSvg" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </section>
+
+      <section class="still-screen still-arenes" aria-label="Nîmes in AD 150, 3D reconstruction">
+        <picture class="arenes-picture" id="stillArenesPicture">
+          <img class="arenes-photo" src="../opening/assets/arenes_150.jpg" width="1600" height="960" loading="lazy" decoding="async" alt="Facade of Les Arènes in Nîmes in AD 150, 3D reconstruction">
+        </picture>
+        <div class="sky-title-wrap" id="stillSkyTitleWrap"></div>
+      </section>
+    </div>
+    <section class="archives-poster no-film" id="archives" aria-labelledby="archivesHeading">
+      <div class="archives-stage" id="archivesStage">
+        <h2 id="archivesHeading" class="archives-banner">the archives</h2>
+        <div class="arch-grid" id="archGrid" role="list" aria-label="The five monuments of Nîmes"></div>
+      </div>
+    </section>
+    <footer class="poster-footer" aria-label="Credits">
+      <div class="credits-bar">
+        <div class="credits-copy">
+          <p>3D reconstruction built from public surveys: IGN LiDAR HD, Licence Ouverte 2.0 (Open Licence); OpenStreetMap (ODbL); Grangent, Durand and Durant (Public domain, 1819); BnF, Clérisseau, Seynes and Baldus (Public domain). No historian has checked these reconstructions yet.</p>
+          <p>Typefaces: Nîmes Arcade, drawn for this site, and <a class="credits-inline-link" href="../assets/fonts/Archivo-OFL.txt" target="_blank" rel="noopener noreferrer">Archivo</a> (SIL OFL 1.1 licence).</p>
+        </div>
+        <a class="credits-sources-link" href="sources.html">all sources</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="../opening/artwork_data.js"></script>
+  <script src="../monuments_data.js"></script>
+  <script src="../shots_data.js"></script>
+  <script src="../lang/en.js"></script>
+  <script src="../lang/i18n.js"></script>
+  <script src="../arch_move.js"></script>
+  <script src="../home.js"></script>
+</body>
+</html>

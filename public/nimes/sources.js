@@ -3,8 +3,11 @@
 
   const DATA = window.NIMES_SOURCES_DATA;
   const DRAWINGS = window.NIMES_DRAWINGS || [];
+  const I18N = window.NIMES_I18N || null;
+  const isEn = Boolean(I18N && I18N.isEn);
+  const t = (k, fallback, vars) => (I18N && I18N.t(k, vars)) || fallback;
   const DRAWINGS_NOTE = window.NIMES_DRAWINGS_NOTE ||
-    "Dessins de travail faits pour construire et contrôler le modèle 3D. Ce ne sont pas des relevés d’archéologues.";
+    t("drawingsNote", "Dessins de travail faits pour construire et contrôler le modèle 3D. Ce ne sont pas des relevés d’archéologues.");
   if (!DATA) return;
 
   function syncEffDpr() {
@@ -71,14 +74,24 @@
     porte_auguste: "porte-auguste.html"
   };
 
+  const folderLabels = (I18N && I18N.texts && I18N.texts.ui && I18N.texts.ui.drawingFolders) || {
+    "5_roman_town": "ville romaine en 150",
+    "6_city_today": "nîmes aujourd’hui",
+    "7_light_and_camera": "lumière et caméras",
+    "1_amphitheatre": "les arènes",
+    "2_sanctuary": "la fontaine",
+    "3_tour_magne": "tour magne",
+    "4_maison_carree_forum": "maison carrée"
+  };
+
   const DRAWING_FOLDER_ORDER = [
-    { key: "5_roman_town", label: "ville romaine en 150" },
-    { key: "6_city_today", label: "nîmes aujourd’hui" },
-    { key: "7_light_and_camera", label: "lumière et caméras" },
-    { key: "1_amphitheatre", label: "les arènes" },
-    { key: "2_sanctuary", label: "la fontaine" },
-    { key: "3_tour_magne", label: "tour magne" },
-    { key: "4_maison_carree_forum", label: "maison carrée" }
+    { key: "5_roman_town", label: folderLabels["5_roman_town"] },
+    { key: "6_city_today", label: folderLabels["6_city_today"] },
+    { key: "7_light_and_camera", label: folderLabels["7_light_and_camera"] },
+    { key: "1_amphitheatre", label: folderLabels["1_amphitheatre"] },
+    { key: "2_sanctuary", label: folderLabels["2_sanctuary"] },
+    { key: "3_tour_magne", label: folderLabels["3_tour_magne"] },
+    { key: "4_maison_carree_forum", label: folderLabels["4_maison_carree_forum"] }
   ];
 
   const GENERAL_DRAWING_FOLDERS = new Set(["5_roman_town", "6_city_today", "7_light_and_camera"]);
@@ -99,7 +112,7 @@
   }
   closeLink.addEventListener("click", (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    if (window.history.length > 1 && document.referrer) {
+    if (window.history.length > 1 && document.referrer && (/\/en\//.test(document.referrer) === isEn)) {
       e.preventDefault();
       window.history.back();
     }
@@ -114,6 +127,7 @@
   }
 
   function fmtOrdinalsHtml(s) {
+    if (I18N) return I18N.fmtOrdinals(s);
     return esc(s).replace(/\b(XIX|[0-9]+)e\b/g, "$1<sup>e</sup>");
   }
 
@@ -145,6 +159,9 @@
     return hay.includes(qNorm);
   }
 
+  const creditSep = isEn ? "; " : "\u00a0; ";
+  const drawAltSep = isEn ? ": " : " — ";
+
   function renderCreditsInline(credits) {
     if (!credits || !credits.length) return "";
     const parts = credits.map((c) => {
@@ -153,8 +170,10 @@
         ? `<a class="drawing-credit-link" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
         : `<span>${label}</span>`;
     });
-    const prefix = credits.length > 1 ? "Images intégrées\u00a0: " : "Image intégrée\u00a0: ";
-    return `<p class="drawing-credits">${prefix}${parts.join("\u00a0; ")}</p>`;
+    const prefix = credits.length > 1
+      ? t("creditPluralPrefix", "Images intégrées\u00a0: ")
+      : t("creditSinglePrefix", "Image intégrée\u00a0: ");
+    return `<p class="drawing-credits">${esc(prefix)}${parts.join(creditSep)}</p>`;
   }
 
   const backdropEls = Array.from(document.body.children).filter(
@@ -206,10 +225,10 @@
     lbImg.style.setProperty("--nat-w", String(d.w || 9999));
     lbImg.style.setProperty("--nat-h", String(d.h || 9999));
     lbImg.src = seedSrc;
-    lbImg.alt = `${d.title} — ${d.caption}`;
-    lbYear.textContent = "dessin de travail";
+    lbImg.alt = `${d.title}${drawAltSep}${d.caption}`;
+    lbYear.textContent = t("lbDrawingKicker", "dessin de travail");
     lbTitle.textContent = d.title;
-    lbSub.textContent = `${d.caption} ${d.learned} Base de données\u00a0: ${d.basis}.`;
+    lbSub.textContent = `${d.caption} ${d.learned} ${t("lbDrawingBasisPrefix", "Base de données\u00a0: ")}${d.basis}.`;
     if (d.credits && d.credits.length) {
       const links = d.credits.map((c) => {
         const txt = `${esc(c.author)} (${esc(c.licence)})`;
@@ -217,8 +236,10 @@
           ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${txt}</a>`
           : `<span>${txt}</span>`;
       });
-      const prefix = d.credits.length > 1 ? "Images intégrées\u00a0: " : "Image intégrée\u00a0: ";
-      lbCredits.innerHTML = `${prefix}${links.join("\u00a0; ")}`;
+      const prefix = d.credits.length > 1
+        ? t("creditPluralPrefix", "Images intégrées\u00a0: ")
+        : t("creditSinglePrefix", "Image intégrée\u00a0: ");
+      lbCredits.innerHTML = `${esc(prefix)}${links.join(creditSep)}`;
       lbCredits.hidden = false;
     } else {
       lbCredits.hidden = true;
@@ -291,12 +312,21 @@
 
   function renderLicence(item) {
     if (item.is3d) {
-      return `<span class="source-tag-3d">Reconstitution 3D</span>`;
+      return `<span class="source-tag-3d">${esc(t("tag3d", "Reconstitution 3D"))}</span>`;
     }
     if (item.u) {
       return `<a class="source-lic-link" href="${esc(item.u)}" target="_blank" rel="noopener noreferrer">${esc(item.l)}</a>`;
     }
     return `<span>${esc(item.l)}</span>`;
+  }
+
+  function syncSwitchState() {
+    if (!I18N) return;
+    const params = new URLSearchParams();
+    if (state.place && state.place !== "all") params.set("lieu", state.place);
+    if (state.query) params.set("q", state.query);
+    const s = params.toString();
+    I18N.syncLangSwitch(s ? `?${s}` : "");
   }
 
   function renderDrawingsView(qNorm) {
@@ -308,15 +338,19 @@
     drawingsWrap.hidden = false;
 
     const matched = DRAWINGS.filter((d) => matchesDrawingQuery(d, qNorm));
-    countEl.textContent = matched.length > 1 ? `${matched.length} dessins` : `${matched.length} dessin`;
+    const drawWord = matched.length > 1
+      ? t("countDrawingPlural", "dessins")
+      : t("countDrawingSingular", "dessin");
+    countEl.textContent = `${matched.length} ${drawWord}`;
 
     if (!matched.length) {
-      drawingsWrap.innerHTML = `<p class="sources-empty">Aucun dessin de travail ne correspond à cette recherche.</p>`;
+      drawingsWrap.innerHTML = `<p class="sources-empty">${esc(t("emptyDrawings", "Aucun dessin de travail ne correspond à cette recherche."))}</p>`;
       return;
     }
 
     const byId = new Map(DRAWINGS.map((d) => [d.id, d]));
     const htmlGroups = [];
+    const enlargePre = t("enlargeDrawingAriaPrefix", "Agrandir le dessin\u00a0: ");
 
     DRAWING_FOLDER_ORDER.forEach((grp) => {
       const items = matched.filter((d) => d.folder === grp.key);
@@ -335,7 +369,7 @@
                 : `<img class="drawing-thumb-img" src="${esc(d.img)}" ${dimAttrs} alt="${esc(d.title)}" loading="lazy" decoding="async">`;
               return `
               <figure class="drawing-tile">
-                <button type="button" class="drawing-thumb-btn" data-src-drawing="${esc(d.id)}" aria-label="Agrandir le dessin\u00a0: ${esc(d.title)}">
+                <button type="button" class="drawing-thumb-btn" data-src-drawing="${esc(d.id)}" aria-label="${esc(enlargePre)}${esc(d.title)}">
                   ${picHtml}
                 </button>
                 <figcaption class="drawing-tile-cap">
@@ -361,6 +395,7 @@
 
   function render() {
     syncFilterButtons();
+    syncSwitchState();
     const qNorm = norm(state.query);
 
     if (state.place === "drawings") {
@@ -368,7 +403,7 @@
       return;
     }
 
-    honestyEl.textContent = "Aucun historien n’a encore vérifié ces reconstitutions 3D.";
+    honestyEl.textContent = t("sourcesHonesty", "Aucun historien n’a encore vérifié ces reconstitutions 3D.");
     if (drawingsLicenceEl) drawingsLicenceEl.hidden = true;
     listEl.hidden = false;
     drawingsWrap.hidden = true;
@@ -389,10 +424,13 @@
       : [];
 
     const totalCount = filtered.length + matchingPlates.length + generalDrawings.length;
-    countEl.textContent = totalCount > 1 ? `${totalCount} documents` : `${totalCount} document`;
+    const docWord = totalCount > 1
+      ? t("countDocPlural", "documents")
+      : t("countDocSingular", "document");
+    countEl.textContent = `${totalCount} ${docWord}`;
 
     if (totalCount === 0) {
-      listEl.innerHTML = `<li class="sources-empty">Aucun document ne correspond à cette recherche.</li>`;
+      listEl.innerHTML = `<li class="sources-empty">${esc(t("emptyDocs", "Aucun document ne correspond à cette recherche."))}</li>`;
       moreWrap.hidden = true;
       return;
     }
@@ -402,18 +440,22 @@
     if (matchingPlates.length > 0) {
       const nPl = matchingPlates.length;
       const groupTitle = state.place === "all"
-        ? `Description des monumens antiques du Midi de la France (${nPl} planches et texte)`
-        : `Description des monumens antiques du Midi de la France (${nPl} ${nPl > 1 ? "planches" : "planche"})`;
+        ? t("grangentTitleAll", `Description des monumens antiques du Midi de la France (${nPl} planches et texte)`, { n: nPl })
+        : (nPl > 1
+          ? t("grangentTitleFilteredPlural", `Description des monumens antiques du Midi de la France (${nPl} planches)`, { n: nPl })
+          : t("grangentTitleFilteredSingular", `Description des monumens antiques du Midi de la France (${nPl} planche)`, { n: nPl }));
       const toggleLabel = state.grangentOpen
-        ? "Masquer les planches"
-        : `Voir les ${nPl} ${nPl > 1 ? "planches" : "planche"}`;
+        ? t("grangentHide", "Masquer les planches")
+        : (nPl > 1
+          ? t("grangentShowPlural", `Voir les ${nPl} planches`, { n: nPl })
+          : t("grangentShowSingular", `Voir les ${nPl} planche`, { n: nPl }));
 
       parts.push(`
         <li class="source-row source-row-group">
           <span class="source-year">1819</span>
           <div class="source-title-col">
             <div>${esc(groupTitle)}</div>
-            <button type="button" class="source-group-toggle" id="grangentToggle" aria-expanded="${state.grangentOpen ? "true" : "false"}">${toggleLabel}</button>
+            <button type="button" class="source-group-toggle" id="grangentToggle" aria-expanded="${state.grangentOpen ? "true" : "false"}">${esc(toggleLabel)}</button>
           </div>
           <div class="source-author-col">${esc(GRANGENT.a)}</div>
           <div class="source-lic-col">${renderLicence(GRANGENT)}</div>
@@ -434,6 +476,9 @@
     const combined = filtered.map((e) => ({ kind: "entry", item: e }))
       .concat(generalDrawings.map((d) => ({ kind: "drawing", item: d })));
     const visible = combined.slice(0, state.limit);
+    const viewDrawingLbl = t("viewDrawing", "Voir le dessin");
+    const wdAuthorPre = t("workingDrawingAuthorPrefix", "Dessin de travail — ");
+    const wdTag = t("workingDrawingTag", "Dessin de travail");
 
     visible.forEach((row) => {
       if (row.kind === "entry") {
@@ -454,15 +499,15 @@
               ? `<a class="source-lic-link" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.author)}, ${esc(c.licence)}</a>`
               : `<span>${esc(c.author)}, ${esc(c.licence)}</span>`
             ).join("<br>")
-          : `<span class="source-tag-3d">Dessin de travail</span>`;
+          : `<span class="source-tag-3d">${esc(wdTag)}</span>`;
         parts.push(`
           <li class="source-row">
             <span class="source-year">2026</span>
             <div class="source-title-col">
               <div>${esc(d.title)}</div>
-              <button type="button" class="source-group-toggle" data-row-drawing="${esc(d.id)}">Voir le dessin</button>
+              <button type="button" class="source-group-toggle" data-row-drawing="${esc(d.id)}">${esc(viewDrawingLbl)}</button>
             </div>
-            <div class="source-author-col">Dessin de travail — ${esc(d.folderLabel)}</div>
+            <div class="source-author-col">${esc(wdAuthorPre)}${esc(d.folderLabel)}</div>
             <div class="source-lic-col">${licHtml}</div>
           </li>
         `);

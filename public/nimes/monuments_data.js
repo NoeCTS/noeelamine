@@ -306,7 +306,7 @@ window.NIMES_MONUMENTS = [
     heroPosMob: "50% 55%",
     titleTone: "ink",
     titleAlign: "right",
-    closeTone: "ink",
+    closeTone: "bone",
     deskWordSize: "4.6vw",
     mobWordSize: "10.0vw",
     nextId: "arenes",

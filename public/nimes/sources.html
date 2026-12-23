@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Les sources — Nîmes en l’an 150</title>
   <meta name="robots" content="noindex, nofollow">
+  <link rel="alternate" hreflang="fr" href="https://noeelamine.com/nimes/sources.html">
+  <link rel="alternate" hreflang="en" href="https://noeelamine.com/nimes/en/sources.html">
+  <link rel="alternate" hreflang="x-default" href="https://noeelamine.com/nimes/sources.html">
   <link rel="stylesheet" href="poster.css">
 </head>
 <body class="sources-poster-page">
@@ -13,6 +16,9 @@
   <header class="sources-top">
     <div class="sources-top-bar">
       <a class="sources-close" id="sourcesClose" href="index.html#archives">fermer</a>
+      <nav class="lang-switch tone-bone" aria-label="Langue">
+        <span class="lang-current" aria-current="page">fr</span><span class="lang-sep" aria-hidden="true">/</span><a class="lang-link" href="en/sources.html" data-lang-base="en/sources.html" hreflang="en" lang="en" aria-label="English">en</a>
+      </nav>
     </div>
 
     <h1 class="sources-banner">les sources</h1>
@@ -42,6 +48,7 @@
   </header>
 
   <main class="sources-body">
+    <noscript><p class="noscript-note">Activez JavaScript pour consulter et filtrer la liste des sources.</p></noscript>
     <div class="sources-lead">
       <div class="sources-lead-copy">
         <p class="sources-honesty" id="sourcesHonesty">Aucun historien n’a encore vérifié ces reconstitutions 3D.</p>
@@ -84,6 +91,8 @@
 
   <script src="sources_data.js"></script>
   <script src="drawings_data.js"></script>
+  <script src="lang/fr.js"></script>
+  <script src="lang/i18n.js"></script>
   <script src="sources.js"></script>
 </body>
 </html>

@@ -5,14 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Les Arènes en l’an 150 — Nîmes</title>
   <meta name="robots" content="noindex, nofollow">
-  <script>try{var a=sessionStorage.getItem("nimes_arch_arrive");if(a&&!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){var d=JSON.parse(a);if(d&&(Date.now()-Number(d.ts||0))<8000){var f=sessionStorage.getItem("nimes_arch_frame");if(f){var fd=JSON.parse(f);if(fd&&fd.url&&(Date.now()-Number(fd.ts||0))<8000){document.documentElement.classList.add("is-arch-arriving");var s=document.createElement("style");s.id="archHoldStyle";s.textContent="html.is-arch-arriving::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;background:#120d0a url('"+fd.url+"') 0 0 / 100% 100% no-repeat}";document.head.appendChild(s);}}}}}catch(_){}</script>
+  <link rel="alternate" hreflang="fr" href="https://noeelamine.com/nimes/arenes.html">
+  <link rel="alternate" hreflang="en" href="https://noeelamine.com/nimes/en/arenes.html">
+  <link rel="alternate" hreflang="x-default" href="https://noeelamine.com/nimes/arenes.html">
+  <script>try{var a=sessionStorage.getItem("nimes_arch_arrive");if(a&&!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){var d=JSON.parse(a);if(d&&(Date.now()-Number(d.ts||0))<8000){var f=sessionStorage.getItem("nimes_arch_frame");if(f){var fd=JSON.parse(f);if(fd&&fd.url&&(Date.now()-Number(fd.ts||0))<8000){document.documentElement.classList.add("is-arch-arriving");var s=document.createElement("style");s.id="archHoldStyle";s.textContent="html.is-arch-arriving::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;background:#120d0a url('"+fd.url+"') 0 0 / 100% 100% no-repeat}";document.head.appendChild(s);setTimeout(function(){document.documentElement.classList.remove("is-arch-arriving","is-arch-returning");var e=document.getElementById("archHoldStyle");if(e)e.remove();},3000);}}}}}catch(_){}</script>
   <link rel="stylesheet" href="poster.css">
 </head>
 <body class="monument-poster-page" data-monument-id="arenes">
+  <noscript><p class="noscript-note">Activez JavaScript pour afficher les vues, les sources et les dessins de ce monument.</p></noscript>
   <div id="monumentApp"></div>
   <script src="monuments_data.js"></script>
   <script src="shots_data.js"></script>
   <script src="drawings_data.js"></script>
+  <script src="lang/fr.js"></script>
+  <script src="lang/i18n.js"></script>
   <script src="arch_move.js"></script>
   <script src="monument_poster.js"></script>
 </body>

@@ -5,8 +5,11 @@
   const ALL_SHOTS = window.NIMES_SHOTS || {};
   const ALL_DRAWINGS = window.NIMES_DRAWINGS || [];
   const MEDIA = window.NIMES_MEDIA || null;
+  const I18N = window.NIMES_I18N || null;
+  const isEn = Boolean(I18N && I18N.isEn);
+  const t = (k, fallback) => (I18N && I18N.t(k)) || fallback;
   const DRAWINGS_NOTE = window.NIMES_DRAWINGS_NOTE ||
-    "Dessins de travail faits pour construire et contrôler le modèle 3D. Ce ne sont pas des relevés d’archéologues.";
+    t("drawingsNote", "Dessins de travail faits pour construire et contrôler le modèle 3D. Ce ne sont pas des relevés d’archéologues.");
 
   const root = document.getElementById("monumentApp");
   const monId = document.body.getAttribute("data-monument-id");
@@ -28,6 +31,7 @@
   }
 
   function fmtOrdinalsHtml(s) {
+    if (I18N) return I18N.fmtOrdinals(s);
     return esc(s).replace(/\b(XIX|[0-9]+)e\b/g, "$1<sup>e</sup>");
   }
 
@@ -85,15 +89,16 @@
   const nextMon = MONUMENTS.find((x) => x.id === mon.nextId) || MONUMENTS[0];
   const isMob = window.innerWidth <= 820;
   const heroPos = isMob ? mon.heroPosMob : mon.heroPos;
-  const eraText = mon.is3d ? "en l’an 150" : mon.mediaLabel;
+  const eraText = mon.is3d ? t("era150", "en l’an 150") : mon.mediaLabel;
+  const heroNameWithSub = mon.subtitle ? `${mon.name}, ${mon.subtitle}` : mon.name;
   const heroAlt = mon.is3d
-    ? `${mon.name} en l’an 150, reconstitution 3D`
-    : `${mon.name}, ${mon.mediaLabel}`;
+    ? `${heroNameWithSub}${isEn ? "," : ""}${t("heroAlt3dSuffix", " en l’an 150, reconstitution 3D")}`
+    : `${heroNameWithSub}, ${mon.mediaLabel}`;
   const lowerHasAccent = /[àâäéèêëîïôöùûü]/i.test(mon.heroLine2 || "");
 
   document.title = mon.is3d
-    ? `${mon.name} en l’an 150 — Nîmes`
-    : `${mon.name} — Nîmes`;
+    ? `${mon.name}${t("monTitle3dSuffix", " en l’an 150 — Nîmes")}`
+    : `${mon.name}${t("monTitlePlainSuffix", " — Nîmes")}`;
 
   const heroMedia = (MEDIA && MEDIA.heroes && MEDIA.heroes[mon.id]) || null;
   const heroAr = (heroMedia && heroMedia.w && heroMedia.h) ? (heroMedia.w / heroMedia.h) : 1.6;
@@ -125,28 +130,44 @@
     eager: true,
   });
 
+  const closeLabel = t("close", "fermer");
+  const langSwitchHeroHtml = I18N
+    ? I18N.renderLangSwitchHtml(mon.file, `mon-lang-switch tone-${isRedTitleHero ? "bone" : mon.titleTone}`)
+    : "";
+
   const heroHtml = isRedTitleHero
     ? `
       <header class="mon-hero-red" aria-labelledby="monTitle">
-        <a class="mon-red-close" href="index.html#archives">fermer</a>
+        <div class="mon-red-bar">
+          <a class="mon-red-close" href="index.html#archives">${esc(closeLabel)}</a>
+          ${langSwitchHeroHtml}
+        </div>
         <h1 id="monTitle" class="mon-red-title">
           ${mon.heroLine1 ? `<span class="mon-red-line-1">${mon.heroLine1}</span>` : ""}
           <span class="mon-red-line-2${lowerHasAccent ? " has-lower-accent" : ""}">${mon.heroLine2}</span>
+          ${mon.subtitle ? `<span class="mon-red-sub">${esc(mon.subtitle)}</span>` : ""}
           <span class="mon-red-era">${eraText}</span>
         </h1>
       </header>`
     : `
       <section class="mon-hero" aria-labelledby="monTitle">
         ${heroPictureHtml}
+        ${langSwitchHeroHtml}
         <h1 id="monTitle"
-            class="mon-hero-title tone-${mon.titleTone} align-${mon.titleAlign}${mon.mobAlign === "right" ? " mob-align-right" : ""}"
+            class="mon-hero-title tone-${mon.titleTone} align-${mon.titleAlign}${mon.mobAlign === "right" ? " mob-align-right" : ""}${mon.subtitle ? " has-mon-sub" : ""}"
             style="--word-desk:${mon.deskWordSize};--word-mob:${mon.mobWordSize}">
           ${mon.heroLine1 ? `<span class="mon-line-1">${mon.heroLine1}</span>` : ""}
           <span class="mon-line-2${mon.heroLine1 ? (lowerHasAccent ? " has-lower-accent" : "") : " is-single-line"}">${mon.heroLine2}</span>
+          ${mon.subtitle ? `<span class="mon-sub">${esc(mon.subtitle)}</span>` : ""}
           <span class="mon-era">${eraText}</span>
         </h1>
-        <a class="mon-close tone-${mon.closeTone}" href="index.html#archives">fermer</a>
+        <a class="mon-close tone-${mon.closeTone}" href="index.html#archives">${esc(closeLabel)}</a>
       </section>`;
+
+  const openShotPre = t("openShotAriaPrefix", "Ouvrir ");
+  const openShotSuf = t("openShotAriaSuffix", " en plein écran");
+  const shotAltEra = t("shotAltEra", "en l’an 150");
+  const shotAltNow = t("shotAltNow", "en 2026");
 
   let shotCursor = 0;
   const shotsRowsHtml = shotRows.map((row) => {
@@ -160,12 +181,12 @@
         sizesMob: "100vw",
         w: s.w,
         h: s.h,
-        alt: `${mon.name}, ${s.title}, en l’an 150`,
+        alt: `${mon.name}, ${s.title}, ${shotAltEra}`,
         eager: false,
       });
       return `
         <figure class="shot-row-wide shot-item">
-          <button type="button" class="shot-btn" data-shot-idx="${s._sidx}" aria-label="Ouvrir ${esc(s.title)} en plein écran">
+          <button type="button" class="shot-btn" data-shot-idx="${s._sidx}" aria-label="${esc(openShotPre)}${esc(s.title)}${esc(openShotSuf)}">
             ${picHtml}
           </button>
           <figcaption class="shot-label">${esc(s.title)}</figcaption>
@@ -186,12 +207,12 @@
             sizesMob: "100vw",
             w: s.w,
             h: s.h,
-            alt: `${mon.name}, ${s.title}, en l’an 150`,
+            alt: `${mon.name}, ${s.title}, ${shotAltEra}`,
             eager: false,
           });
           return `
             <figure class="shot-pair-cell shot-item" style="flex:${ar.toFixed(6)} 1 0%">
-              <button type="button" class="shot-btn" data-shot-idx="${s._sidx}" aria-label="Ouvrir ${esc(s.title)} en plein écran">
+              <button type="button" class="shot-btn" data-shot-idx="${s._sidx}" aria-label="${esc(openShotPre)}${esc(s.title)}${esc(openShotSuf)}">
                 ${picHtml}
               </button>
               <figcaption class="shot-label">${esc(s.title)}</figcaption>
@@ -202,9 +223,9 @@
 
   const shotsSectionHtml = flatShots.length
     ? `
-      <section class="mon-shots${isRedTitleHero ? " is-after-red-hero" : ""}" id="vues" aria-label="Vues en 3D en l’an 150">
+      <section class="mon-shots${isRedTitleHero ? " is-after-red-hero" : ""}" id="vues" aria-label="${esc(t("shotsSectionAria", "Vues en 3D en l’an 150"))}">
         ${shotsRowsHtml}
-        <p class="shots-honesty">Aucun historien n’a encore vérifié ces reconstitutions.</p>
+        <p class="shots-honesty">${esc(t("shotsHonesty", "Aucun historien n’a encore vérifié ces reconstitutions."))}</p>
       </section>`
     : "";
 
@@ -235,7 +256,7 @@
       eager: false,
     });
     return `
-      <button type="button" class="doc-btn" data-doc-idx="${d._idx}" aria-label="Ouvrir ${esc(d.title)}, ${esc(d.year)}, ${esc(d.author)}">
+      <button type="button" class="doc-btn" data-doc-idx="${d._idx}" aria-label="${esc(t("openDocAriaPrefix", "Ouvrir "))}${esc(d.title)}, ${esc(d.year)}, ${esc(d.author)}">
         <span class="doc-frame"${frameStyle}>
           ${picHtml}
           <span class="doc-year">${fmtOrdinalsHtml(d.year)}</span>
@@ -261,6 +282,9 @@
   const featuredDrawings = monDrawings.filter((d) => d.featured);
   const galleryDrawings = monDrawings.filter((d) => !d.featured);
 
+  const creditSep = isEn ? "; " : "\u00a0; ";
+  const drawAltSep = isEn ? ": " : " — ";
+
   function renderCreditsInline(credits) {
     if (!credits || !credits.length) return "";
     const parts = credits.map((c) => {
@@ -269,8 +293,10 @@
         ? `<a class="drawing-credit-link" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
         : `<span>${label}</span>`;
     });
-    const prefix = credits.length > 1 ? "Images intégrées\u00a0: " : "Image intégrée\u00a0: ";
-    return `<p class="drawing-credits">${prefix}${parts.join("\u00a0; ")}</p>`;
+    const prefix = credits.length > 1
+      ? t("creditPluralPrefix", "Images intégrées\u00a0: ")
+      : t("creditSinglePrefix", "Image intégrée\u00a0: ");
+    return `<p class="drawing-credits">${esc(prefix)}${parts.join(creditSep)}</p>`;
   }
 
   function drawingFeatureHtml(d) {
@@ -282,12 +308,12 @@
       sizesMob: "calc(100vw - 40px)",
       w: d.w,
       h: d.h,
-      alt: `${d.title} — ${d.caption}`,
+      alt: `${d.title}${drawAltSep}${d.caption}`,
       eager: false,
     });
     return `
       <figure class="drawing-feature">
-        <button type="button" class="drawing-img-btn" data-drawing-idx="${d._didx}" aria-label="Agrandir le dessin\u00a0: ${esc(d.title)}">
+        <button type="button" class="drawing-img-btn" data-drawing-idx="${d._didx}" aria-label="${esc(t("enlargeDrawingAriaPrefix", "Agrandir le dessin\u00a0: "))}${esc(d.title)}">
           ${picHtml}
         </button>
         <figcaption class="drawing-figcap">
@@ -312,7 +338,7 @@
     });
     return `
       <figure class="drawing-tile">
-        <button type="button" class="drawing-thumb-btn" data-drawing-idx="${d._didx}" aria-label="Agrandir le dessin\u00a0: ${esc(d.title)}">
+        <button type="button" class="drawing-thumb-btn" data-drawing-idx="${d._didx}" aria-label="${esc(t("enlargeDrawingAriaPrefix", "Agrandir le dessin\u00a0: "))}${esc(d.title)}">
           ${picHtml}
         </button>
         <figcaption class="drawing-tile-cap">
@@ -325,12 +351,12 @@
   const drawingsSectionHtml = monDrawings.length
     ? `
       <section class="mon-drawings" id="dessins" aria-labelledby="drawingsTitle">
-        <h2 id="drawingsTitle" class="drawings-banner">dessins de travail</h2>
+        <h2 id="drawingsTitle" class="drawings-banner">${esc(t("drawingsBanner", "dessins de travail"))}</h2>
         <p class="drawings-note">${esc(DRAWINGS_NOTE)}</p>
         ${featuredDrawings.length ? `<div class="drawings-featured${featuredDrawings.length > 1 ? " is-pair" : ""}">${featuredDrawings.map(drawingFeatureHtml).join("")}</div>` : ""}
         ${galleryDrawings.length ? `<div class="drawings-gallery">${galleryDrawings.map(drawingGalleryHtml).join("")}</div>` : ""}
         <div class="drawings-archive-wrap">
-          <a class="drawings-archive-link" href="sources.html?lieu=drawings">tous les dessins de travail</a>
+          <a class="drawings-archive-link" href="sources.html?lieu=drawings">${esc(t("allDrawingsLink", "tous les dessins de travail"))}</a>
         </div>
       </section>`
     : "";
@@ -392,7 +418,7 @@
       ${heroHtml}
       ${shotsSectionHtml}
 
-      <section class="mon-history" aria-label="Histoire">
+      <section class="mon-history" aria-label="${esc(t("historyAria", "Histoire"))}">
         <ul class="history-rows">
           ${mon.history.map((row) => `
             <li class="history-row">
@@ -403,20 +429,21 @@
       </section>
 
       <section class="mon-sources" aria-labelledby="sourcesTitle">
-        <h2 id="sourcesTitle" class="sources-banner">les sources</h2>
+        <h2 id="sourcesTitle" class="sources-banner">${esc(t("sourcesBanner", "les sources"))}</h2>
         ${twoColHtml}
         ${wideHtml}
         <div class="all-sources-wrap">
-          <a class="all-sources-link" href="sources.html?lieu=${mon.archPlace}">toutes les sources</a>
+          <a class="all-sources-link" href="sources.html?lieu=${mon.archPlace}">${esc(t("allSourcesLink", "toutes les sources"))}</a>
         </div>
       </section>
 
       ${drawingsSectionHtml}
 
-      <a class="mon-next" href="${nextMon.file}" aria-label="Monument suivant\u00a0: ${esc(nextMon.name)}">
+      <a class="mon-next" href="${nextMon.file}" aria-label="${esc(t("nextMonumentAriaPrefix", "Monument suivant\u00a0: "))}${esc(nextMon.name)}">
         <div class="mon-next-copy">
-          <span class="mon-next-kicker">suivant</span>
+          <span class="mon-next-kicker">${esc(t("next", "suivant"))}</span>
           <span class="mon-next-name">${nextMon.name}</span>
+          ${nextMon.subtitle ? `<span class="mon-next-sub">${esc(nextMon.subtitle)}</span>` : ""}
         </div>
         <span class="mon-next-arch">
           ${nextArchImgHtml}
@@ -428,11 +455,11 @@
       <div class="lightbox-top">
         <span id="lbYear" class="lightbox-counter"></span>
         <div class="lightbox-nav" id="lbShotNav" hidden>
-          <button type="button" class="lightbox-nav-btn" id="lbPrev">précédent</button>
-          <button type="button" class="lightbox-nav-btn" id="lbNext">suivant</button>
-          <button type="button" class="lightbox-nav-btn" id="lbToday" hidden aria-pressed="false">aujourd’hui</button>
+          <button type="button" class="lightbox-nav-btn" id="lbPrev">${esc(t("previous", "précédent"))}</button>
+          <button type="button" class="lightbox-nav-btn" id="lbNext">${esc(t("next", "suivant"))}</button>
+          <button type="button" class="lightbox-nav-btn" id="lbToday" hidden aria-pressed="false">${esc(t("today", "aujourd’hui"))}</button>
         </div>
-        <button type="button" class="lightbox-close" id="lbClose">fermer</button>
+        <button type="button" class="lightbox-close" id="lbClose">${esc(closeLabel)}</button>
       </div>
       <div class="lightbox-stage" id="lbStage">
         <img id="lbImg" src="" alt="">
@@ -444,13 +471,16 @@
           <p id="lbSub" class="lightbox-sub"></p>
           <p id="lbCredits" class="lightbox-credits" hidden></p>
         </div>
-        <a id="lbOrig" class="lightbox-orig" href="#" target="_blank" rel="noopener noreferrer">original</a>
+        <a id="lbOrig" class="lightbox-orig" href="#" target="_blank" rel="noopener noreferrer">${esc(t("original", "original"))}</a>
       </div>
     </div>
   `;
 
+  if (I18N) I18N.syncLangSwitch();
+
   const titleEl = root.querySelector("#monTitle");
   const closeBtn = root.querySelector(".mon-close, .mon-red-close");
+  const langSwitchEl = root.querySelector(".mon-lang-switch");
   const heroEl = root.querySelector(".mon-hero");
   const heroImgEl = root.querySelector(".mon-hero-img");
 
@@ -458,6 +488,7 @@
   if (isArrivingHere) {
     if (titleEl) titleEl.classList.add("is-title-hidden");
     if (closeBtn) closeBtn.classList.add("is-title-hidden");
+    if (langSwitchEl) langSwitchEl.classList.add("is-title-hidden");
     heroHoldUrl = ARCH_MOVE && typeof ARCH_MOVE.readFrameSnapshot === "function"
       ? ARCH_MOVE.readFrameSnapshot()
       : "";
@@ -488,6 +519,10 @@
           closeBtn.classList.add("is-title-fade-in");
           closeBtn.classList.remove("is-title-hidden");
         }
+        if (langSwitchEl) {
+          langSwitchEl.classList.add("is-title-fade-in");
+          langSwitchEl.classList.remove("is-title-hidden");
+        }
       });
     };
     waitHeroDecode(heroImgEl, 1500).then(revealPage);
@@ -509,6 +544,7 @@
       preloadReturn();
       if (titleEl) titleEl.classList.add("is-title-fade-out");
       closeBtn.classList.add("is-title-fade-out");
+      if (langSwitchEl) langSwitchEl.classList.add("is-title-fade-out");
       ARCH_MOVE.saveReturn({
         id: mon.id,
         from: origin.from || "home",
@@ -516,13 +552,14 @@
         viaKeyboard,
         ts: Date.now(),
       });
+      const sameLangReturn = Boolean(origin.returnUrl && (/\/en\//.test(origin.returnUrl) === isEn));
       setTimeout(() => {
         if (heroImgEl && heroImgEl.complete && heroImgEl.naturalWidth > 0) {
           ARCH_MOVE.captureHeroElementSnapshot(heroImgEl);
         } else if (heroHoldUrl && typeof ARCH_MOVE.saveFrameSnapshot === "function") {
           ARCH_MOVE.saveFrameSnapshot(heroHoldUrl);
         }
-        window.location.href = (origin.from === "home" && origin.returnUrl) ? origin.returnUrl : "index.html";
+        window.location.href = (origin.from === "home" && sameLangReturn) ? origin.returnUrl : "index.html";
       }, ARCH_MOVE.TITLE_OUT_MS);
     });
   }
@@ -667,11 +704,11 @@
 
       lbShotMount.innerHTML = `
         <div class="vue-stage-box is-lightbox" style="${natStyle};--split:${split.toFixed(2)}%">
-          <img class="vue-img vue-img-now" src="${esc(startNow)}" width="${shot.now.w || shot.w}" height="${shot.now.h || shot.h}" alt="${esc(shot.title)}, en 2026" draggable="false">
-          <img class="vue-img vue-img-then" src="${esc(startThen)}" width="${shot.w}" height="${shot.h}" alt="${esc(shot.title)}, en l’an 150" draggable="false">
+          <img class="vue-img vue-img-now" src="${esc(startNow)}" width="${shot.now.w || shot.w}" height="${shot.now.h || shot.h}" alt="${esc(shot.title)}, ${esc(shotAltNow)}" draggable="false">
+          <img class="vue-img vue-img-then" src="${esc(startThen)}" width="${shot.w}" height="${shot.h}" alt="${esc(shot.title)}, ${esc(shotAltEra)}" draggable="false">
           <span class="vue-corner vue-corner-left" aria-hidden="true">150</span>
           <span class="vue-corner vue-corner-right" aria-hidden="true">2026</span>
-          <div class="vue-divider" role="slider" tabindex="0" aria-label="Comparer l’an 150 et 2026 pour ${esc(shot.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(split)}">
+          <div class="vue-divider" role="slider" tabindex="0" aria-label="${esc(t("compareSliderAriaPrefix", "Comparer l’an 150 et 2026 pour "))}${esc(shot.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(split)}">
             <span class="vue-divider-line" aria-hidden="true"></span>
           </div>
         </div>`;
@@ -738,7 +775,7 @@
 
     lbShotMount.innerHTML = `
       <div class="vue-stage-box is-lightbox" style="${natStyle}">
-        <img class="vue-img" src="${esc(startThen)}" width="${shot.w}" height="${shot.h}" alt="${esc(shot.title)}, en l’an 150" draggable="false">
+        <img class="vue-img" src="${esc(startThen)}" width="${shot.w}" height="${shot.h}" alt="${esc(shot.title)}, ${esc(shotAltEra)}" draggable="false">
       </div>`;
     const onlyImg = lbShotMount.querySelector(".vue-img");
     upgradeImgWithoutFlash(onlyImg, bestThen, token);
@@ -772,11 +809,11 @@
     lbCredits.innerHTML = "";
 
     lbYear.textContent = flatShots.length > 1
-      ? `${currentShotIdx + 1} sur ${flatShots.length}`
-      : "en l’an 150";
+      ? `${currentShotIdx + 1}${t("shotOfSep", " sur ")}${flatShots.length}`
+      : t("era150", "en l’an 150");
     lbTitle.className = "lightbox-title";
     lbTitle.textContent = shot.title;
-    lbSub.textContent = "En l’an 150. Aucun historien n’a encore vérifié ces reconstitutions.";
+    lbSub.textContent = t("lbShotSub", "En l’an 150. Aucun historien n’a encore vérifié ces reconstitutions.");
 
     lbSliderCtrl = mountLightboxShot(shot, false, 100, seedSrc, token);
 
@@ -800,7 +837,7 @@
       lbSliderCtrl = mountLightboxShot(shot, true, 50, keepThen, lbToken);
       lbToday.setAttribute("aria-pressed", "true");
       lbToday.classList.add("is-active");
-      lbSub.textContent = "Glissez la ligne verticale pour comparer 150 et 2026. Aucun historien n’a encore vérifié ces reconstitutions.";
+      lbSub.textContent = t("lbShotCompareSub", "Glissez la ligne verticale pour comparer 150 et 2026. Aucun historien n’a encore vérifié ces reconstitutions.");
     } else if (shotSplit > 5) {
       lbSliderCtrl.setSplit(0);
     } else {
@@ -810,7 +847,7 @@
       lbSliderCtrl = mountLightboxShot(shot, false, 100, keepThen, lbToken);
       lbToday.setAttribute("aria-pressed", "false");
       lbToday.classList.remove("is-active");
-      lbSub.textContent = "En l’an 150. Aucun historien n’a encore vérifié ces reconstitutions.";
+      lbSub.textContent = t("lbShotSub", "En l’an 150. Aucun historien n’a encore vérifié ces reconstitutions.");
     }
   }
 
@@ -887,11 +924,11 @@
     lbImg.style.setProperty("--nat-w", String(d.w || 9999));
     lbImg.style.setProperty("--nat-h", String(d.h || 9999));
     lbImg.src = seedSrc;
-    lbImg.alt = `${d.title} — ${d.caption}`;
-    lbYear.textContent = "dessin de travail";
+    lbImg.alt = `${d.title}${drawAltSep}${d.caption}`;
+    lbYear.textContent = t("lbDrawingKicker", "dessin de travail");
     lbTitle.className = "lightbox-title is-plain";
     lbTitle.textContent = d.title;
-    lbSub.textContent = `${d.caption} ${d.learned} Base de données\u00a0: ${d.basis}.`;
+    lbSub.textContent = `${d.caption} ${d.learned} ${t("lbDrawingBasisPrefix", "Base de données\u00a0: ")}${d.basis}.`;
     if (d.credits && d.credits.length) {
       const links = d.credits.map((c) => {
         const txt = `${esc(c.author)} (${esc(c.licence)})`;
@@ -899,8 +936,10 @@
           ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${txt}</a>`
           : `<span>${txt}</span>`;
       });
-      const prefix = d.credits.length > 1 ? "Images intégrées\u00a0: " : "Image intégrée\u00a0: ";
-      lbCredits.innerHTML = `${prefix}${links.join("\u00a0; ")}`;
+      const prefix = d.credits.length > 1
+        ? t("creditPluralPrefix", "Images intégrées\u00a0: ")
+        : t("creditSinglePrefix", "Image intégrée\u00a0: ");
+      lbCredits.innerHTML = `${esc(prefix)}${links.join(creditSep)}`;
       lbCredits.hidden = false;
     } else {
       lbCredits.hidden = true;
