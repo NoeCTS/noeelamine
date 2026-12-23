@@ -1,8 +1,3 @@
-/* Poster-scale stylesheet for Nîmes en l'an 150
-   Four colours only: red #b3211e, bone #f4efe6, ink #120d0a, deep red #6d0d11.
-   One display & reading font: NimesArcade (compiled locally from direction/brand/arcade.py).
-   Archivo stays ONLY in the quiet credits line and source licence line.
-*/
 @font-face {
   font-family: "NimesArcade";
   src:
@@ -53,6 +48,12 @@ a {
   text-decoration: none;
 }
 
+sup {
+  font-size: 0.56em;
+  line-height: 0;
+  vertical-align: super;
+}
+
 :focus-visible {
   outline: 3px solid var(--bone);
   outline-offset: 4px;
@@ -85,9 +86,6 @@ a {
   top: 16px;
 }
 
-/* =========================================================================
-   1 & 2. OPENING (Desktop untouched + Fix 1 & stone arches on phone 390x844)
-   ========================================================================= */
 .scroll-runway {
   position: relative;
   width: 100%;
@@ -189,9 +187,6 @@ a {
   transform: scale(1.38);
 }
 
-/* =========================================================================
-   3. LE FILM (Full-screen AD 150 spring still, zero black band, 2 words only)
-   ========================================================================= */
 .film-poster {
   position: relative;
   z-index: 4;
@@ -234,9 +229,6 @@ a {
   line-height: 1.2;
 }
 
-/* =========================================================================
-   4. LES ARCHIVES (Full-screen red poster: giant heading + 5 tall arches)
-   ========================================================================= */
 .archives-poster {
   position: relative;
   z-index: 5;
@@ -322,7 +314,6 @@ a {
 .arch-name {
   display: block;
   flex-shrink: 0;
-  /* One empty line of space between arch and name; ~25% larger names */
   margin-top: 2vw;
   font-size: clamp(16px, 1.33vw, 21px);
   line-height: 1.25;
@@ -340,7 +331,6 @@ a {
   color: var(--bone);
 }
 
-/* Expanding arch transition portal (rAF-driven true semicircular arch) */
 .arch-portal {
   position: fixed;
   inset: 0;
@@ -360,9 +350,6 @@ a {
   object-fit: cover;
 }
 
-/* =========================================================================
-   5. QUIET CREDITS & DEDICATION
-   ========================================================================= */
 .poster-footer {
   position: relative;
   z-index: 5;
@@ -382,9 +369,26 @@ a {
   gap: 16px 32px;
 }
 
+.credits-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 74ch;
+}
+
 .credits-bar p {
   margin: 0;
   max-width: 74ch;
+}
+
+.credits-inline-link {
+  color: var(--bone);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.credits-inline-link:hover {
+  opacity: 0.85;
 }
 
 .credits-sources-link {
@@ -396,30 +400,11 @@ a {
   white-space: nowrap;
 }
 
-.dedication-screen {
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 24px;
-}
-
-.dedication-text {
-  margin: 0;
-  font-family: var(--plain);
-  font-size: clamp(18px, 2vw, 24px);
-  color: var(--bone);
-}
-
-/* =========================================================================
-   MONUMENT PAGES (4 pure poster parts: Hero -> History -> Sources -> Suivant)
-   ========================================================================= */
 body.monument-poster-page {
   background: var(--red);
   color: var(--bone);
 }
 
-/* Part 1: Full-screen hero */
 .mon-hero {
   position: relative;
   width: 100%;
@@ -489,7 +474,6 @@ body.monument-poster-page {
   line-height: 1.2;
 }
 
-/* Red-ground poster title hero (Maison Carrée: bone on red, generous accent gap) */
 .mon-hero-red {
   position: relative;
   width: 100%;
@@ -568,7 +552,6 @@ body.monument-poster-page {
   text-underline-offset: 6px;
 }
 
-/* Part 2: Big 150 shots flow on red (1 full-width, 2 equal-height side-by-side...) */
 .mon-shots {
   width: 100%;
   background: var(--red);
@@ -642,7 +625,6 @@ body.monument-poster-page {
   color: var(--bone);
 }
 
-/* Soft one-time rise on scroll (full colour always, no opacity fade) */
 html.has-shot-reveal .shot-item {
   transform: translateY(22px);
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
@@ -652,7 +634,6 @@ html.has-shot-reveal .shot-item.is-shown {
   transform: none;
 }
 
-/* Fullscreen lightbox then/now stage (active ONLY inside #docLightbox when "aujourd'hui" is pressed) */
 .vue-stage-box {
   position: relative;
   width: min(100%, calc(72svh * var(--vue-ar, 1.6)));
@@ -761,7 +742,6 @@ html.has-shot-reveal .shot-item.is-shown {
   border-bottom-color: var(--bone);
 }
 
-/* Part 3: History on bone (3 big red figures + short facts in ink) */
 .mon-history {
   width: 100%;
   background: var(--bone);
@@ -787,7 +767,7 @@ html.has-shot-reveal .shot-item.is-shown {
 .history-num {
   margin: 0;
   color: var(--red);
-  font-size: clamp(36px, 4.85vw, 72px);
+  font-size: clamp(32px, 4.4vw, 68px);
   line-height: 1.05;
   white-space: nowrap;
 }
@@ -800,7 +780,6 @@ html.has-shot-reveal .shot-item.is-shown {
   line-height: 1.6;
 }
 
-/* Part 3: Les sources on red (uncropped documents + fullscreen viewer + Toutes les sources) */
 .mon-sources {
   width: 100%;
   background: var(--red);
@@ -896,7 +875,6 @@ html.has-shot-reveal .shot-item.is-shown {
   opacity: 0.8;
 }
 
-/* Part 4: Dessins de travail on bone (AI working drawings: featured large + gallery) */
 .mon-drawings {
   width: 100%;
   background: var(--bone);
@@ -1068,7 +1046,6 @@ html.has-shot-reveal .shot-item.is-shown {
   border-bottom-color: var(--deep);
 }
 
-/* Sources page drawings gallery view */
 .sources-drawings-wrap {
   margin-top: clamp(28px, 3.6vw, 48px);
   display: flex;
@@ -1089,7 +1066,6 @@ html.has-shot-reveal .shot-item.is-shown {
   color: var(--red);
 }
 
-/* Part 5: Suivant + next monument with its arch */
 .mon-next {
   display: grid;
   grid-template-columns: 1fr 24vw;
@@ -1146,7 +1122,6 @@ html.has-shot-reveal .shot-item.is-shown {
   transform: scale(1.07);
 }
 
-/* Full-screen source viewer lightbox (fills full free height/width; no box around Fermer on click) */
 .doc-lightbox {
   position: fixed;
   inset: 0;
@@ -1284,9 +1259,6 @@ html.has-shot-reveal .shot-item.is-shown {
   white-space: nowrap;
 }
 
-/* =========================================================================
-   REDUCED MOTION
-   ========================================================================= */
 .reduced-screens {
   display: none;
 }
@@ -1336,9 +1308,6 @@ html.force-reduced-motion .archives-poster.no-film {
   margin-top: 0;
 }
 
-/* =========================================================================
-   SOURCES PAGE (Poster-scale red header + bone list, four colours only)
-   ========================================================================= */
 body.sources-poster-page {
   background: var(--bone);
   color: var(--ink);
@@ -1471,6 +1440,13 @@ body.sources-poster-page :focus-visible {
   border-bottom: 2px solid var(--ink);
 }
 
+.sources-lead-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 72ch;
+}
+
 .sources-honesty {
   margin: 0;
   font-family: var(--plain);
@@ -1478,6 +1454,19 @@ body.sources-poster-page :focus-visible {
   line-height: 1.5;
   color: var(--ink);
   max-width: 68ch;
+}
+
+.sources-drawings-licence {
+  margin: 0;
+  font-family: var(--plain);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 72ch;
+}
+
+.sources-drawings-licence[hidden] {
+  display: none;
 }
 
 .sources-count {
@@ -1497,7 +1486,7 @@ body.sources-poster-page :focus-visible {
 
 .source-row {
   display: grid;
-  grid-template-columns: 118px minmax(0, 1.45fr) minmax(0, 0.85fr) minmax(170px, auto);
+  grid-template-columns: 152px minmax(0, 1.45fr) minmax(0, 0.85fr) minmax(170px, auto);
   gap: 8px clamp(16px, 2.2vw, 32px);
   align-items: baseline;
   padding: 18px 0;
@@ -1510,10 +1499,9 @@ body.sources-poster-page :focus-visible {
 
 .source-year {
   font-family: var(--arcade);
-  font-size: clamp(20px, 2.05vw, 30px);
-  line-height: 1.1;
+  font-size: clamp(19px, 1.9vw, 28px);
+  line-height: 1.25;
   color: var(--red);
-  white-space: nowrap;
 }
 
 .source-title-col {
@@ -1622,9 +1610,6 @@ body.sources-poster-page :focus-visible {
   color: var(--ink);
 }
 
-/* =========================================================================
-   RESPONSIVE (Phone 390x844 & Portrait)
-   ========================================================================= */
 @media (max-aspect-ratio: 1 / 1) {
   .sky-title-wrap {
     height: 44%;
@@ -1668,7 +1653,6 @@ body.sources-poster-page :focus-visible {
     margin-bottom: 28px;
   }
 
-  /* One large arch per row on phone (never five tiny ones) */
   .arch-grid {
     grid-template-columns: 1fr;
     gap: 44px;
@@ -1754,7 +1738,6 @@ body.sources-poster-page :focus-visible {
     padding-top: 24px;
   }
 
-  /* Phone: every picture full width, one per row, name under it */
   .shot-row-pair {
     display: block;
     padding: 0;
@@ -1794,7 +1777,7 @@ body.sources-poster-page :focus-visible {
   }
 
   .history-num {
-    font-size: 42px;
+    font-size: clamp(30px, 9.2vw, 42px);
   }
 
   .history-text {

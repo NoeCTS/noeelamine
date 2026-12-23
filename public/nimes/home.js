@@ -6,7 +6,6 @@
   const CFG = window.NIMES_SITE_CONFIG || { showFilmScreen: true };
   if (!ART || !MONUMENTS.length) return;
 
-  // One-setting film screen toggle (can also be tested with ?film=0)
   const qs = new URLSearchParams(window.location.search);
   const showFilm = qs.get("film") === "0" ? false : CFG.showFilmScreen !== false;
   if (!showFilm) {
@@ -23,7 +22,6 @@
     return forceReduced || Boolean(reducedQuery && reducedQuery.matches);
   }
 
-  // ===== 1 & 2. OPENING (Desktop untouched; Fix 1 + stone arches inside belly on portrait phone) =====
   const runway = document.getElementById("scrollRunway");
   const sceneSheet = document.getElementById("sceneSheet");
   const sheetSvg = document.getElementById("sheetSvg");
@@ -129,13 +127,11 @@
     });
   }
 
-  // ===== 4. LES ARCHIVES: 5 monument arches with true semicircular 1.1 s arch expansion =====
   const archivesStage = document.getElementById("archivesStage");
   const archGrid = document.getElementById("archGrid");
   let activePortal = null;
   let animRaf = null;
 
-  // Cubic-bezier(0.6, 0, 0.2, 1) solver matching monuments.py
   function bezierEase(t) {
     const p1x = 0.6, p1y = 0.0, p2x = 0.2, p2y = 1.0;
     const sampleX = (u) => ((3 * p1x - 3 * p2x + 1) * u + (3 * p2x - 6 * p1x)) * u * u + 3 * p1x * u;
@@ -225,12 +221,10 @@
     const t = clamp01(rawT);
     const e = bezierEase(t);
 
-    // Fade out title and all other arches completely during the first third (t = 0..0.33)
     const bgOp = clamp01(1 - t / 0.33);
     archivesStage.style.opacity = bgOp.toFixed(3);
     archivesStage.style.transform = `scale(${(1 + 0.55 * e).toFixed(3)})`;
 
-    // Expand opening rectangle from arch bounds to full viewport
     const curT = st.top * (1 - e);
     const curR = st.right * (1 - e);
     const curB = st.bottom * (1 - e);
@@ -238,14 +232,11 @@
     const curW = Math.max(1, st.vw - curL - curR);
     const curH = Math.max(1, st.vh - curT - curB);
 
-    // Stay a TRUE semicircular arch (radius = half current width, clamped to height)
-    // until the final tenth (t = 0.90..1.00), then square off smoothly to 0.
     const squareK = t <= 0.90 ? 1 : clamp01(1 - (t - 0.90) / 0.10);
     const rad = Math.min(curW * 0.5, curH * 0.88) * squareK;
 
     st.portal.style.clipPath = `inset(${curT.toFixed(1)}px ${curR.toFixed(1)}px ${curB.toFixed(1)}px ${curL.toFixed(1)}px round ${rad.toFixed(1)}px ${rad.toFixed(1)}px 0px 0px)`;
 
-    // Reveal the monument hero title smoothly near the end of expansion
     if (st.titleEl) {
       const titleOp = clamp01((t - 0.72) / 0.24);
       st.titleEl.style.opacity = titleOp.toFixed(3);
@@ -271,7 +262,6 @@
     animRaf = requestAnimationFrame(step);
   }
 
-  // Deterministic preview helper for halfway-open arch screenshot
   window.previewArchAt = function (idx, progress) {
     const link = archGrid.querySelector(`.arch-item[data-idx="${idx}"]`);
     const mon = MONUMENTS[idx];
@@ -281,7 +271,6 @@
   };
   window.clearArchPreview = clearPortal;
 
-  // Reset portal cleanly when returning via browser Back button (bfcache)
   window.addEventListener("pageshow", clearPortal);
 
   computeLayout();
