@@ -135,7 +135,74 @@
     return String(s || "")
       .toLowerCase()
       .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[\u2018\u2019\u02bc]/g, "'");
+  }
+
+  const PLACE_TERMS = {
+    tour_magne: ["tower", "towers", "tour", "tours"],
+    arena: ["amphitheatre", "amphitheatres", "amphitheater", "amphitheaters", "arena", "arenas", "arene", "arenes"],
+    maison_carree: ["temple", "temples", "forum", "forums"],
+    sanctuary: [
+      "spring", "springs", "fountain", "fountains", "sanctuary", "sanctuaries",
+      "source", "sources", "fontaine", "fontaines", "sanctuaire", "sanctuaires"
+    ],
+    porte_auguste: ["gate", "gates", "wall", "walls", "porte", "portes", "rempart", "remparts"],
+    porte_france: ["gate", "gates", "porte", "portes"]
+  };
+
+  const PLACE_SETS = {};
+  const ALL_MONUMENT_TERMS = new Set();
+  Object.keys(PLACE_TERMS).forEach((k) => {
+    PLACE_SETS[k] = new Set(PLACE_TERMS[k]);
+    PLACE_TERMS[k].forEach((w) => ALL_MONUMENT_TERMS.add(w));
+  });
+
+  const WORD_RE_CACHE = {};
+  function hasWholeWord(text, word) {
+    let re = WORD_RE_CACHE[word];
+    if (!re) {
+      const escRe = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const stem = escRe.endsWith("s") && escRe.length > 3 ? escRe.slice(0, -1) : escRe;
+      re = new RegExp("(?:^|[^a-z0-9])" + stem + "s?(?=$|[^a-z0-9])");
+      WORD_RE_CACHE[word] = re;
+    }
+    return re.test(text);
+  }
+
+  function matchesTextAndPlace(hayText, pl, qNorm) {
+    if (!qNorm) return true;
+    const tokens = qNorm.split(/\s+/).filter(Boolean);
+    if (!tokens.length) return true;
+
+    let itemPlaces = null;
+    const getPlaces = () => {
+      if (itemPlaces) return itemPlaces;
+      itemPlaces = [];
+      if (pl && PLACE_SETS[pl]) itemPlaces.push(pl);
+      if (/(?:^|[^a-z0-9])tour magne(?=$|[^a-z0-9])/.test(hayText)) itemPlaces.push("tour_magne");
+      if (/(?:^|[^a-z0-9])arenes(?=$|[^a-z0-9])/.test(hayText)) itemPlaces.push("arena");
+      if (/(?:^|[^a-z0-9])maison carree(?=$|[^a-z0-9])/.test(hayText)) itemPlaces.push("maison_carree");
+      if (/(?:^|[^a-z0-9])la fontaine(?!\s+pradier)(?=$|[^a-z0-9])/.test(hayText)) itemPlaces.push("sanctuary");
+      if (/(?:^|[^a-z0-9])porte d'?auguste(?=$|[^a-z0-9])/.test(hayText)) itemPlaces.push("porte_auguste");
+      if (/(?:^|[^a-z0-9])porte de france(?=$|[^a-z0-9])/.test(hayText)) itemPlaces.push("porte_france");
+      return itemPlaces;
+    };
+
+    return tokens.every((tok) => {
+      if (ALL_MONUMENT_TERMS.has(tok)) {
+        const pls = getPlaces();
+        for (let i = 0; i < pls.length; i += 1) {
+          if (PLACE_SETS[pls[i]].has(tok)) return true;
+        }
+        return hasWholeWord(hayText, tok);
+      }
+      return hayText.includes(tok);
+    });
+  }
+
+  function isPluralCount(n) {
+    return isEn ? n !== 1 : n > 1;
   }
 
   function syncFilterButtons() {
@@ -149,14 +216,14 @@
   function matchesQuery(item, qNorm) {
     if (!qNorm) return true;
     const hay = norm(`${item.t} ${item.a} ${item.y} ${item.l}`);
-    return hay.includes(qNorm);
+    return matchesTextAndPlace(hay, item.pl, qNorm);
   }
 
   function matchesDrawingQuery(d, qNorm) {
     if (!qNorm) return true;
     const credTxt = (d.credits || []).map((c) => `${c.author} ${c.licence}`).join(" ");
     const hay = norm(`${d.title} ${d.caption} ${d.learned} ${d.basis} ${d.folderLabel} ${credTxt}`);
-    return hay.includes(qNorm);
+    return matchesTextAndPlace(hay, d.place, qNorm);
   }
 
   const creditSep = isEn ? "; " : "\u00a0; ";
@@ -338,7 +405,7 @@
     drawingsWrap.hidden = false;
 
     const matched = DRAWINGS.filter((d) => matchesDrawingQuery(d, qNorm));
-    const drawWord = matched.length > 1
+    const drawWord = isPluralCount(matched.length)
       ? t("countDrawingPlural", "dessins")
       : t("countDrawingSingular", "dessin");
     countEl.textContent = `${matched.length} ${drawWord}`;
@@ -424,7 +491,7 @@
       : [];
 
     const totalCount = filtered.length + matchingPlates.length + generalDrawings.length;
-    const docWord = totalCount > 1
+    const docWord = isPluralCount(totalCount)
       ? t("countDocPlural", "documents")
       : t("countDocSingular", "document");
     countEl.textContent = `${totalCount} ${docWord}`;
