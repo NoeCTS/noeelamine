@@ -111,16 +111,23 @@
     return (hit || asc[asc.length - 1]).src;
   }
 
+  function readImageAr(im) {
+    if (im && im.naturalWidth > 0 && im.naturalHeight > 0) {
+      return im.naturalWidth / im.naturalHeight;
+    }
+    return null;
+  }
+
   function resolveMoveImages(mon) {
     const MEDIA = window.NIMES_MEDIA || null;
     const hm = (MEDIA && MEDIA.heroes && MEDIA.heroes[mon.id]) || null;
-    const vw = window.innerWidth;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
     const vh = window.innerHeight;
     const isMob = vw <= 820;
 
     if (!hm || !Array.isArray(hm.variants) || !hm.variants.length) {
       return {
-        masterAr: 1.6,
+        masterAr: null,
         moveSrc: mon.img,
         moveCrop: [0, 0, 1, 1],
         destOpenSrc: mon.img,
@@ -128,8 +135,8 @@
       };
     }
 
-    const masterAr = hm.w / hm.h;
-    const coverCssW = Math.max(vw, Math.round(vh * masterAr));
+    const masterAr = (hm.w > 0 && hm.h > 0) ? (hm.w / hm.h) : null;
+    const coverCssW = Math.max(vw, Math.round(vh * (masterAr || (vw / Math.max(1, vh)))));
     const moveSrc = pickVariant(hm.variants, coverCssW, isMob);
     const destOpenSrc = (isMob && hm.mob && Array.isArray(hm.mob.variants) && hm.mob.variants.length)
       ? pickVariant(hm.mob.variants, vw, true)
@@ -142,14 +149,17 @@
   }
 
   function preloadDecode(url) {
-    if (!url) return Promise.resolve();
+    if (!url) return Promise.resolve(null);
     const im = new Image();
     im.src = url;
     if (im.complete && im.naturalWidth > 0) {
-      return typeof im.decode === "function" ? im.decode().catch(() => {}) : Promise.resolve();
+      if (typeof im.decode === "function") {
+        return im.decode().then(() => im).catch(() => im);
+      }
+      return Promise.resolve(im);
     }
     return new Promise((resolve) => {
-      const done = () => resolve();
+      const done = () => resolve(im);
       if (typeof im.decode === "function") {
         im.decode().then(done).catch(() => {
           if (im.complete) done();
@@ -192,7 +202,7 @@
     const wallEl = opts.wallEl;
     const archWin = opts.archWin;
     const archImg = archWin ? archWin.querySelector("img") : null;
-    const vw = window.innerWidth;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
     const vh = window.innerHeight;
     const scrollY = window.scrollY || window.pageYOffset || 0;
     const rect = archWin.getBoundingClientRect();
@@ -204,14 +214,12 @@
     const ph = parsePos(isMob ? mon.heroPosMob : mon.heroPos);
     const hoverScale = opts.useHoverScale ? readHoverScale(archImg) : 1;
     const info = resolveMoveImages(mon);
-    const ar = (info.masterAr && Number.isFinite(info.masterAr))
-      ? info.masterAr
-      : ((archImg && archImg.naturalWidth && archImg.naturalHeight) ? (archImg.naturalWidth / archImg.naturalHeight) : 1.6);
 
     const archCurrentSrc = (archImg && (archImg.currentSrc || archImg.getAttribute("src"))) || info.moveSrc;
 
     const cityLayer = document.createElement("div");
     cityLayer.className = "arch-move-city";
+    cityLayer.style.visibility = "hidden";
     const imgEl = document.createElement("img");
     imgEl.className = "arch-move-img";
     imgEl.alt = "";
@@ -227,7 +235,7 @@
     const probe = new Image();
     probe.src = info.moveSrc;
     let activeCrop = info.moveCrop;
-    let moveReady = probe.complete && probe.naturalWidth > 0;
+    const moveReady = probe.complete && probe.naturalWidth > 0;
     if (moveReady) {
       imgEl.src = info.moveSrc;
       activeCrop = info.moveCrop;
@@ -236,15 +244,30 @@
       activeCrop = info.archCrop;
     }
 
-    if (archImg) archImg.style.visibility = "hidden";
-    archWin.classList.add("is-arch-moving-hole");
-    wallEl.classList.add("is-arch-moving-wall");
+    let ar = (info.masterAr && Number.isFinite(info.masterAr) && info.masterAr > 0)
+      ? info.masterAr
+      : (readImageAr(probe) || readImageAr(archImg) || readImageAr(imgEl));
 
+    let revealed = false;
     let lastP = 0;
+
+    function ensureRevealed() {
+      if (revealed) return;
+      revealed = true;
+      if (archImg) archImg.style.visibility = "hidden";
+      archWin.classList.add("is-arch-moving-hole");
+      wallEl.classList.add("is-arch-moving-wall");
+      cityLayer.style.visibility = "";
+    }
 
     function applyP(p) {
       lastP = p;
-      const fr = computeFrame(p, vw, vh, hole, ar, pa, ph, lead, hoverScale, solved);
+      const effAr = ar || readImageAr(probe) || readImageAr(imgEl) || readImageAr(archImg) || (hole[2] / Math.max(1, hole[3]));
+      if (!ar && (readImageAr(probe) || readImageAr(imgEl) || readImageAr(archImg))) {
+        ar = readImageAr(probe) || readImageAr(imgEl) || readImageAr(archImg);
+      }
+      ensureRevealed();
+      const fr = computeFrame(p, vw, vh, hole, effAr, pa, ph, lead, hoverScale, solved);
       const tx = fr.cx * (1 - fr.s);
       const ty = (fr.cy + scrollY) * (1 - fr.s);
       wallEl.style.transform = `translate3d(${tx.toFixed(3)}px, ${ty.toFixed(3)}px, 0) scale(${fr.s.toFixed(6)})`;
@@ -260,14 +283,53 @@
       return fr;
     }
 
+    let resolveArDone = null;
+    let arTimer = null;
+    function finishAr(val) {
+      if (!val || !Number.isFinite(val) || val <= 0) return;
+      if (!info.masterAr) ar = val;
+      if (arTimer) { clearTimeout(arTimer); arTimer = null; }
+      if (resolveArDone) {
+        const fn = resolveArDone;
+        resolveArDone = null;
+        fn(ar);
+      }
+    }
+
+    const arReadyPromise = ar
+      ? Promise.resolve(ar)
+      : new Promise((resolve) => {
+          resolveArDone = resolve;
+          const tryResolve = (im) => {
+            const got = readImageAr(im) || readImageAr(probe) || readImageAr(imgEl) || readImageAr(archImg);
+            if (got) finishAr(got);
+          };
+          const fallbackAr = () => {
+            const got = readImageAr(probe) || readImageAr(imgEl) || readImageAr(archImg) || (hole[2] / Math.max(1, hole[3]));
+            finishAr(got);
+          };
+          probe.addEventListener("load", () => tryResolve(probe), { once: true });
+          probe.addEventListener("error", fallbackAr, { once: true });
+          imgEl.addEventListener("load", () => tryResolve(imgEl), { once: true });
+          imgEl.addEventListener("error", fallbackAr, { once: true });
+          if (archImg && !archImg.complete) {
+            archImg.addEventListener("load", () => tryResolve(archImg), { once: true });
+          }
+          arTimer = setTimeout(fallbackAr, MAX_WAIT_MS);
+          tryResolve(probe);
+        });
+
     const moveDecodePromise = moveReady
-      ? Promise.resolve()
-      : preloadDecode(info.moveSrc).then(() => {
+      ? Promise.resolve(probe)
+      : preloadDecode(info.moveSrc).then((im) => {
+          const got = readImageAr(im) || readImageAr(probe) || readImageAr(imgEl) || readImageAr(archImg);
+          if (got && !info.masterAr) finishAr(got);
           if (cityLayer.isConnected) {
             imgEl.src = info.moveSrc;
             activeCrop = info.moveCrop;
-            applyP(lastP);
+            if (revealed) applyP(lastP);
           }
+          return im;
         });
 
     const destDecodePromise = info.destOpenSrc === info.moveSrc
@@ -275,6 +337,7 @@
       : Promise.all([moveDecodePromise, preloadDecode(info.destOpenSrc)]);
 
     function destroy() {
+      if (arTimer) { clearTimeout(arTimer); arTimer = null; }
       if (cityLayer.isConnected) cityLayer.remove();
       wallEl.classList.remove("is-arch-moving-wall");
       wallEl.style.transform = "";
@@ -283,7 +346,16 @@
       document.documentElement.classList.remove("is-arch-returning");
     }
 
-    return { applyP, destroy, destDecodePromise, solved, scrollY };
+    return {
+      applyP,
+      destroy,
+      destDecodePromise,
+      arReadyPromise,
+      hasAr: () => Boolean(ar),
+      getAr: () => ar,
+      solved,
+      scrollY,
+    };
   }
 
   function cleanup() {
@@ -330,7 +402,7 @@
     let destReady = false;
     let animDone = false;
     let navigated = false;
-    const startTs = performance.now();
+    let startTs = performance.now();
 
     function finishNavigation() {
       if (navigated || run.cancelled || activeRun !== run) return;
@@ -357,30 +429,41 @@
       if (animDone) finishNavigation();
     });
 
-    run.timer = setTimeout(() => {
-      if (animDone) finishNavigation();
-    }, MAX_WAIT_MS);
-
-    session.applyP(0);
-    run.frames.push(0);
-
-    function tick(now) {
+    function begin() {
       if (run.cancelled || activeRun !== run) return;
-      const elapsed = now - startTs;
-      const p = Math.min(1, elapsed / FORWARD_MS);
-      session.applyP(p);
-      run.frames.push(elapsed);
-      if (p < 1) {
-        run.raf = requestAnimationFrame(tick);
-      } else {
-        run.raf = null;
-        animDone = true;
-        if (destReady || elapsed >= MAX_WAIT_MS) {
-          finishNavigation();
+      startTs = performance.now();
+
+      run.timer = setTimeout(() => {
+        if (animDone) finishNavigation();
+      }, MAX_WAIT_MS);
+
+      session.applyP(0);
+      run.frames.push(0);
+
+      function tick(now) {
+        if (run.cancelled || activeRun !== run) return;
+        const elapsed = now - startTs;
+        const p = Math.min(1, elapsed / FORWARD_MS);
+        session.applyP(p);
+        run.frames.push(elapsed);
+        if (p < 1) {
+          run.raf = requestAnimationFrame(tick);
+        } else {
+          run.raf = null;
+          animDone = true;
+          if (destReady || elapsed >= MAX_WAIT_MS) {
+            finishNavigation();
+          }
         }
       }
+      run.raf = requestAnimationFrame(tick);
     }
-    run.raf = requestAnimationFrame(tick);
+
+    if (session.hasAr()) {
+      begin();
+    } else {
+      session.arReadyPromise.then(begin);
+    }
     return true;
   }
 
@@ -412,25 +495,34 @@
     };
     window.addEventListener("keydown", run.onKey);
 
-    session.applyP(1);
-    document.documentElement.classList.remove("is-arch-returning");
-
-    const startTs = performance.now();
-    function tick(now) {
+    function begin() {
       if (run.cancelled || activeRun !== run) return;
-      const elapsed = now - startTs;
-      const p = Math.max(0, 1 - elapsed / REVERSE_MS);
-      session.applyP(p);
-      run.frames.push(elapsed);
-      if (p > 0) {
-        run.raf = requestAnimationFrame(tick);
-      } else {
-        run.raf = null;
-        cleanup();
-        if (typeof opts.onDone === "function") opts.onDone();
+      session.applyP(1);
+      document.documentElement.classList.remove("is-arch-returning");
+
+      const startTs = performance.now();
+      function tick(now) {
+        if (run.cancelled || activeRun !== run) return;
+        const elapsed = now - startTs;
+        const p = Math.max(0, 1 - elapsed / REVERSE_MS);
+        session.applyP(p);
+        run.frames.push(elapsed);
+        if (p > 0) {
+          run.raf = requestAnimationFrame(tick);
+        } else {
+          run.raf = null;
+          cleanup();
+          if (typeof opts.onDone === "function") opts.onDone();
+        }
       }
+      run.raf = requestAnimationFrame(tick);
     }
-    run.raf = requestAnimationFrame(tick);
+
+    if (session.hasAr()) {
+      begin();
+    } else {
+      session.arReadyPromise.then(begin);
+    }
   }
 
   function previewAt(opts, p) {
@@ -442,7 +534,16 @@
       useHoverScale: Boolean(opts.useHoverScale),
     });
     activeRun = { raf: null, timer: null, session, cancelled: false, frames: [], onKey: null };
-    session.applyP(Math.max(0, Math.min(1, Number(p))));
+    const clamped = Math.max(0, Math.min(1, Number(p)));
+    if (session.hasAr()) {
+      session.applyP(clamped);
+    } else {
+      session.arReadyPromise.then(() => {
+        if (activeRun && activeRun.session === session) {
+          session.applyP(clamped);
+        }
+      });
+    }
     return session;
   }
 
