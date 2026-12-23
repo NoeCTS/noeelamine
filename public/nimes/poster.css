@@ -296,6 +296,15 @@ sup {
   outline-offset: 6px;
 }
 
+.arch-item.is-silent-focus:focus,
+.arch-item.is-silent-focus:focus-visible {
+  outline: none;
+}
+
+.arch-item.is-silent-focus:focus-visible:not(:hover) .arch-win img {
+  transform: none;
+}
+
 .arch-win {
   position: relative;
   width: 100%;

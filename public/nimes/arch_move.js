@@ -4,10 +4,12 @@
   const ARRIVE_KEY = "nimes_arch_arrive";
   const ORIGIN_KEY = "nimes_arch_origin";
   const RETURN_KEY = "nimes_arch_return";
+  const FRAME_KEY = "nimes_arch_frame";
   const FORWARD_MS = 1000;
   const REVERSE_MS = 700;
   const TITLE_OUT_MS = 150;
   const MAX_WAIT_MS = 2500;
+  const DECODE_LIMIT_MS = 1500;
 
   let activeRun = null;
 
@@ -184,6 +186,75 @@
     return `path("M ${x.toFixed(2)} ${yb.toFixed(2)} L ${x.toFixed(2)} ${yr.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${xr.toFixed(2)} ${yr.toFixed(2)} L ${xr.toFixed(2)} ${yb.toFixed(2)} Z")`;
   }
 
+  function captureFrameSnapshot(img, rect, vw, vh) {
+    if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight || !vw || !vh) return "";
+    try {
+      const cw = Math.min(vw, 960);
+      const scale = cw / vw;
+      const ch = Math.max(1, Math.round(vh * scale));
+      const cv = document.createElement("canvas");
+      cv.width = cw;
+      cv.height = ch;
+      const ctx = cv.getContext("2d");
+      if (!ctx) return "";
+      ctx.fillStyle = "#120d0a";
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(img, rect[0] * scale, rect[1] * scale, rect[2] * scale, rect[3] * scale);
+      return cv.toDataURL("image/jpeg", 0.86);
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function readFrameSnapshot() {
+    try {
+      const raw = sessionStorage.getItem(FRAME_KEY);
+      if (!raw) return "";
+      const data = JSON.parse(raw);
+      if (data && data.url && (Date.now() - Number(data.ts || 0)) < 15000) return data.url;
+    } catch (_) {}
+    return "";
+  }
+
+  function saveFrameSnapshot(url) {
+    try {
+      if (url) sessionStorage.setItem(FRAME_KEY, JSON.stringify({ url, ts: Date.now() }));
+      else sessionStorage.removeItem(FRAME_KEY);
+    } catch (_) {}
+  }
+
+  function captureHeroElementSnapshot(imgEl) {
+    if (!imgEl || !imgEl.complete || !imgEl.naturalWidth || !imgEl.naturalHeight) {
+      saveFrameSnapshot("");
+      return;
+    }
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = window.innerHeight;
+    const ar = imgEl.naturalWidth / imgEl.naturalHeight;
+    let posStr = "50% 50%";
+    try {
+      posStr = window.getComputedStyle(imgEl).objectPosition || posStr;
+    } catch (_) {}
+    const rect = fit([0, 0, vw, vh], ar, parsePos(posStr));
+    saveFrameSnapshot(captureFrameSnapshot(imgEl, rect, vw, vh));
+  }
+
+  function clearHoldBackdrop() {
+    document.documentElement.classList.remove("is-arch-arriving", "is-arch-returning");
+    const st = document.getElementById("archHoldStyle");
+    if (st && st.parentNode) st.parentNode.removeChild(st);
+    try { sessionStorage.removeItem(FRAME_KEY); } catch (_) {}
+  }
+
+  function waitWithCap(promise, limitMs) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; clearTimeout(t); resolve(); } };
+      const t = setTimeout(finish, limitMs || DECODE_LIMIT_MS);
+      Promise.resolve(promise).then(finish, finish);
+    });
+  }
+
   function readHoverScale(imgEl) {
     if (!imgEl) return 1;
     try {
@@ -222,6 +293,8 @@
     cityLayer.style.visibility = "hidden";
     const imgEl = document.createElement("img");
     imgEl.className = "arch-move-img";
+    imgEl.decoding = "sync";
+    imgEl.fetchPriority = "high";
     imgEl.alt = "";
     imgEl.draggable = false;
     cityLayer.appendChild(imgEl);
@@ -232,11 +305,21 @@
     imgEl.style.width = `${baseW}px`;
     imgEl.style.height = `${baseH}px`;
 
-    const probe = new Image();
-    probe.src = info.moveSrc;
+    const sameAsArch = (() => {
+      try {
+        return new URL(info.moveSrc, window.location.href).href === new URL(archCurrentSrc, window.location.href).href;
+      } catch (_) {
+        return info.moveSrc === archCurrentSrc;
+      }
+    })();
+
+    const probe = sameAsArch ? imgEl : new Image();
+    if (!sameAsArch) probe.src = info.moveSrc;
     let activeCrop = info.moveCrop;
-    const moveReady = probe.complete && probe.naturalWidth > 0;
-    if (moveReady) {
+    const moveReady = sameAsArch
+      ? Boolean(archImg && archImg.complete && archImg.naturalWidth > 0)
+      : Boolean(probe.complete && probe.naturalWidth > 0);
+    if (sameAsArch || moveReady) {
       imgEl.src = info.moveSrc;
       activeCrop = info.moveCrop;
     } else {
@@ -320,35 +403,97 @@
         });
 
     const moveDecodePromise = moveReady
-      ? Promise.resolve(probe)
-      : preloadDecode(info.moveSrc).then((im) => {
-          const got = readImageAr(im) || readImageAr(probe) || readImageAr(imgEl) || readImageAr(archImg);
-          if (got && !info.masterAr) finishAr(got);
-          if (cityLayer.isConnected) {
-            imgEl.src = info.moveSrc;
-            activeCrop = info.moveCrop;
-            if (revealed) applyP(lastP);
-          }
-          return im;
-        });
+      ? (typeof imgEl.decode === "function" ? imgEl.decode().then(() => imgEl).catch(() => imgEl) : Promise.resolve(imgEl))
+      : sameAsArch
+        ? new Promise((resolve) => {
+            const done = () => {
+              const got = readImageAr(imgEl) || readImageAr(archImg);
+              if (got && !info.masterAr) finishAr(got);
+              if (cityLayer.isConnected && revealed) applyP(lastP);
+              resolve(imgEl);
+            };
+            if (imgEl.complete && imgEl.naturalWidth > 0) {
+              if (typeof imgEl.decode === "function") imgEl.decode().then(done).catch(done);
+              else done();
+            } else {
+              imgEl.addEventListener("load", () => {
+                if (typeof imgEl.decode === "function") imgEl.decode().then(done).catch(done);
+                else done();
+              }, { once: true });
+              imgEl.addEventListener("error", done, { once: true });
+            }
+          })
+        : preloadDecode(info.moveSrc).then((im) => {
+            const got = readImageAr(im) || readImageAr(probe) || readImageAr(imgEl) || readImageAr(archImg);
+            if (got && !info.masterAr) finishAr(got);
+            if (cityLayer.isConnected) {
+              imgEl.src = info.moveSrc;
+              activeCrop = info.moveCrop;
+              if (revealed) applyP(lastP);
+            }
+            return im;
+          });
 
     const destDecodePromise = info.destOpenSrc === info.moveSrc
       ? moveDecodePromise
       : Promise.all([moveDecodePromise, preloadDecode(info.destOpenSrc)]);
 
+    function snapshotP1() {
+      const effAr = ar || readImageAr(probe) || readImageAr(imgEl) || readImageAr(archImg);
+      const srcImg = (imgEl.complete && imgEl.naturalWidth > 0)
+        ? imgEl
+        : (probe.complete && probe.naturalWidth > 0)
+          ? probe
+          : (archImg && archImg.complete && archImg.naturalWidth > 0)
+            ? archImg
+            : (imgEl.naturalWidth > 0 ? imgEl : archImg);
+      if (!effAr || !srcImg || !srcImg.naturalWidth) return "";
+      const fr = computeFrame(1, vw, vh, hole, effAr, pa, ph, lead, hoverScale, solved);
+      const c = (srcImg === archImg && !sameAsArch && !moveReady) ? info.archCrop : activeCrop;
+      const rect = [
+        fr.P[0] + c[0] * fr.P[2],
+        fr.P[1] + c[1] * fr.P[3],
+        (c[2] - c[0]) * fr.P[2],
+        (c[3] - c[1]) * fr.P[3],
+      ];
+      return captureFrameSnapshot(srcImg, rect, vw, vh);
+    }
+
+    const pausedSiblings = [];
+    function pauseOffscreenSiblings() {
+      if (pausedSiblings.length || !wallEl) return;
+      wallEl.querySelectorAll("img").forEach((im) => {
+        if (im === archImg || im.complete) return;
+        const src = im.getAttribute("src");
+        const srcset = im.getAttribute("srcset");
+        if (!src && !srcset) return;
+        pausedSiblings.push({ im, src, srcset });
+        if (srcset) im.removeAttribute("srcset");
+        im.removeAttribute("src");
+      });
+    }
+
     function destroy() {
       if (arTimer) { clearTimeout(arTimer); arTimer = null; }
+      while (pausedSiblings.length) {
+        const item = pausedSiblings.pop();
+        if (item.srcset) item.im.setAttribute("srcset", item.srcset);
+        if (item.src) item.im.setAttribute("src", item.src);
+      }
       if (cityLayer.isConnected) cityLayer.remove();
       wallEl.classList.remove("is-arch-moving-wall");
       wallEl.style.transform = "";
       archWin.classList.remove("is-arch-moving-hole");
       if (archImg) archImg.style.visibility = "";
-      document.documentElement.classList.remove("is-arch-returning");
+      clearHoldBackdrop();
     }
 
     return {
       applyP,
       destroy,
+      snapshotP1,
+      pauseOffscreenSiblings,
+      moveDecodePromise,
       destDecodePromise,
       arReadyPromise,
       hasAr: () => Boolean(ar),
@@ -360,7 +505,7 @@
 
   function cleanup() {
     if (!activeRun) {
-      document.documentElement.classList.remove("is-arch-returning");
+      clearHoldBackdrop();
       return;
     }
     const run = activeRun;
@@ -414,9 +559,11 @@
           from: opts.from || "home",
           returnUrl: opts.returnUrl || "index.html",
           scrollY: session.scrollY,
+          viaKeyboard: Boolean(opts.viaKeyboard),
           ts: Date.now(),
         }));
       } catch (_) {}
+      saveFrameSnapshot(session.snapshotP1());
       if (typeof opts.onComplete === "function") {
         opts.onComplete({ frames: run.frames, elapsed: performance.now() - startTs });
         return;
@@ -453,6 +600,8 @@
           animDone = true;
           if (destReady || elapsed >= MAX_WAIT_MS) {
             finishNavigation();
+          } else {
+            session.pauseOffscreenSiblings();
           }
         }
       }
@@ -498,7 +647,7 @@
     function begin() {
       if (run.cancelled || activeRun !== run) return;
       session.applyP(1);
-      document.documentElement.classList.remove("is-arch-returning");
+      clearHoldBackdrop();
 
       const startTs = performance.now();
       function tick(now) {
@@ -518,11 +667,7 @@
       run.raf = requestAnimationFrame(tick);
     }
 
-    if (session.hasAr()) {
-      begin();
-    } else {
-      session.arReadyPromise.then(begin);
-    }
+    waitWithCap(Promise.all([session.arReadyPromise, session.moveDecodePromise]), DECODE_LIMIT_MS).then(begin);
   }
 
   function previewAt(opts, p) {
@@ -596,6 +741,7 @@
     FORWARD_MS,
     REVERSE_MS,
     TITLE_OUT_MS,
+    DECODE_LIMIT_MS,
     solve,
     fit,
     computeFrame,
@@ -604,8 +750,12 @@
     startReverse,
     previewAt,
     cleanup,
-    consumeArrive: () => consumeFresh(ARRIVE_KEY, 8000),
-    consumeReturn: () => consumeFresh(RETURN_KEY, 8000),
+    clearHoldBackdrop,
+    readFrameSnapshot,
+    saveFrameSnapshot,
+    captureHeroElementSnapshot,
+    consumeArrive: () => consumeFresh(ARRIVE_KEY, 15000),
+    consumeReturn: () => consumeFresh(RETURN_KEY, 15000),
     readOrigin,
     saveOrigin,
     saveReturn,

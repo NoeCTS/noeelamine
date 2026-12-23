@@ -66,7 +66,7 @@
   function responsivePictureHtml(opts) {
     const variants = opts.variants;
     const mobVariants = opts.mobVariants;
-    const loadAttrs = opts.eager ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
+    const loadAttrs = opts.eager ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"';
     const dimAttrs = (opts.w && opts.h) ? `width="${opts.w}" height="${opts.h}"` : "";
     const styleAttr = opts.style ? ` style="${opts.style}"` : "";
     const picCls = opts.picClass ? ` class="${opts.picClass}"` : "";
@@ -341,7 +341,53 @@
     ? `<img src="${nextArch.img}" srcset="${srcsetOf(nextArch.variants)}" sizes="(max-width: 820px) 66vw, 24vw" width="${nextArch.w}" height="${nextArch.h}" loading="lazy" decoding="async" alt="${esc(nextMon.name)}" style="object-position:${nextMon.archPos}">`
     : `<img src="${nextMon.img}" width="1600" height="1000" loading="lazy" decoding="async" alt="${esc(nextMon.name)}" style="object-position:${nextMon.archPos}">`;
 
-  root.innerHTML = `
+  const ARCH_MOVE = window.NimesArchMove || null;
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const arriveInfo = (ARCH_MOVE && !reducedMotion) ? ARCH_MOVE.consumeArrive() : null;
+  const isArrivingHere = Boolean(arriveInfo && arriveInfo.id === mon.id);
+  const hasHoldBackdrop = document.documentElement.classList.contains("is-arch-arriving");
+  if (ARCH_MOVE) {
+    if (isArrivingHere) {
+      ARCH_MOVE.saveOrigin({
+        id: mon.id,
+        from: arriveInfo.from || "home",
+        returnUrl: arriveInfo.returnUrl || "index.html",
+        scrollY: arriveInfo.scrollY,
+        viaKeyboard: Boolean(arriveInfo.viaKeyboard),
+      });
+    } else {
+      ARCH_MOVE.clearHoldBackdrop();
+      if (!document.referrer || !document.referrer.includes(window.location.origin)) {
+        ARCH_MOVE.saveOrigin(null);
+      }
+    }
+  }
+
+  function waitHeroDecode(img, limitMs) {
+    if (!img) return Promise.resolve();
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; clearTimeout(t); resolve(); } };
+      const t = setTimeout(finish, limitMs || 1500);
+      const runDecode = () => {
+        if (typeof img.decode === "function") {
+          img.decode().then(finish).catch(finish);
+        } else {
+          finish();
+        }
+      };
+      if (img.complete) {
+        if (img.naturalWidth > 0) runDecode();
+        else finish();
+      } else {
+        img.addEventListener("load", runDecode, { once: true });
+        img.addEventListener("error", finish, { once: true });
+      }
+    });
+  }
+
+  function mountMonumentPage() {
+    root.innerHTML = `
     <main>
       ${heroHtml}
       ${shotsSectionHtml}
@@ -403,45 +449,48 @@
     </div>
   `;
 
-  const ARCH_MOVE = window.NimesArchMove || null;
-  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const arriveInfo = (ARCH_MOVE && !reducedMotion) ? ARCH_MOVE.consumeArrive() : null;
-  const isArrivingHere = Boolean(arriveInfo && arriveInfo.id === mon.id);
-  if (ARCH_MOVE) {
-    if (isArrivingHere) {
-      ARCH_MOVE.saveOrigin({
-        id: mon.id,
-        from: arriveInfo.from || "home",
-        returnUrl: arriveInfo.returnUrl || "index.html",
-        scrollY: arriveInfo.scrollY,
-      });
-    } else if (!document.referrer || !document.referrer.includes(window.location.origin)) {
-      ARCH_MOVE.saveOrigin(null);
-    }
-  }
-
   const titleEl = root.querySelector("#monTitle");
   const closeBtn = root.querySelector(".mon-close, .mon-red-close");
+  const heroEl = root.querySelector(".mon-hero");
   const heroImgEl = root.querySelector(".mon-hero-img");
 
-  if (isArrivingHere && titleEl && closeBtn) {
-    titleEl.classList.add("is-title-hidden");
-    closeBtn.classList.add("is-title-hidden");
-    const revealTitle = () => {
+  let heroHoldUrl = "";
+  if (isArrivingHere) {
+    if (titleEl) titleEl.classList.add("is-title-hidden");
+    if (closeBtn) closeBtn.classList.add("is-title-hidden");
+    heroHoldUrl = ARCH_MOVE && typeof ARCH_MOVE.readFrameSnapshot === "function"
+      ? ARCH_MOVE.readFrameSnapshot()
+      : "";
+    if (heroEl && heroHoldUrl) {
+      heroEl.style.background = `#120d0a url('${heroHoldUrl}') 0 0 / 100% 100% no-repeat`;
+      const clearHeroBg = () => { heroEl.style.background = ""; };
+      if (heroImgEl) {
+        if (heroImgEl.complete && heroImgEl.naturalWidth > 0) {
+          if (typeof heroImgEl.decode === "function") heroImgEl.decode().then(clearHeroBg, clearHeroBg);
+          else clearHeroBg();
+        } else {
+          heroImgEl.addEventListener("load", () => {
+            if (typeof heroImgEl.decode === "function") heroImgEl.decode().then(clearHeroBg, clearHeroBg);
+            else clearHeroBg();
+          }, { once: true });
+          heroImgEl.addEventListener("error", clearHeroBg, { once: true });
+        }
+      }
+    }
+    const revealPage = () => {
+      if (ARCH_MOVE) ARCH_MOVE.clearHoldBackdrop();
       requestAnimationFrame(() => {
-        titleEl.classList.add("is-title-fade-in");
-        closeBtn.classList.add("is-title-fade-in");
-        titleEl.classList.remove("is-title-hidden");
-        closeBtn.classList.remove("is-title-hidden");
+        if (titleEl) {
+          titleEl.classList.add("is-title-fade-in");
+          titleEl.classList.remove("is-title-hidden");
+        }
+        if (closeBtn) {
+          closeBtn.classList.add("is-title-fade-in");
+          closeBtn.classList.remove("is-title-hidden");
+        }
       });
     };
-    if (heroImgEl && !heroImgEl.complete) {
-      heroImgEl.addEventListener("load", revealTitle, { once: true });
-      heroImgEl.addEventListener("error", revealTitle, { once: true });
-      setTimeout(revealTitle, 400);
-    } else {
-      revealTitle();
-    }
+    waitHeroDecode(heroImgEl, 1500).then(revealPage);
   }
 
   let closingOut = false;
@@ -456,6 +505,7 @@
       e.preventDefault();
       if (closingOut) return;
       closingOut = true;
+      const viaKeyboard = e.detail === 0;
       preloadReturn();
       if (titleEl) titleEl.classList.add("is-title-fade-out");
       closeBtn.classList.add("is-title-fade-out");
@@ -463,9 +513,15 @@
         id: mon.id,
         from: origin.from || "home",
         scrollY: origin.scrollY,
+        viaKeyboard,
         ts: Date.now(),
       });
       setTimeout(() => {
+        if (heroImgEl && heroImgEl.complete && heroImgEl.naturalWidth > 0) {
+          ARCH_MOVE.captureHeroElementSnapshot(heroImgEl);
+        } else if (heroHoldUrl && typeof ARCH_MOVE.saveFrameSnapshot === "function") {
+          ARCH_MOVE.saveFrameSnapshot(heroHoldUrl);
+        }
         window.location.href = (origin.from === "home" && origin.returnUrl) ? origin.returnUrl : "index.html";
       }, ARCH_MOVE.TITLE_OUT_MS);
     });
@@ -488,6 +544,7 @@
         wallEl,
         archWin,
         from: mon.id,
+        viaKeyboard: e.detail === 0,
       });
     });
   }
@@ -954,4 +1011,14 @@
     close: closeLightbox,
     revealAll: () => shotEls.forEach((el) => el.classList.add("is-shown")),
   };
+  }
+
+  if (isArrivingHere && !hasHoldBackdrop && !isRedTitleHero) {
+    const pre = new Image();
+    pre.decoding = "sync";
+    pre.src = heroMedia ? heroMedia.img : mon.img;
+    waitHeroDecode(pre, 1500).then(mountMonumentPage);
+  } else {
+    mountMonumentPage();
+  }
 })();

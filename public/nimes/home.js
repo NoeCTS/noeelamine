@@ -252,6 +252,7 @@
           archWin,
           from: "home",
           returnUrl: window.location.pathname + window.location.search,
+          viaKeyboard: e.detail === 0,
         });
       });
     });
@@ -259,19 +260,20 @@
 
   function maybeRunReturnMove() {
     if (!ARCH_MOVE || isReduced()) {
-      document.documentElement.classList.remove("is-arch-returning");
+      if (ARCH_MOVE) ARCH_MOVE.clearHoldBackdrop();
+      else document.documentElement.classList.remove("is-arch-returning");
       return;
     }
     const ret = ARCH_MOVE.consumeReturn();
     if (!ret || !ret.id) {
-      document.documentElement.classList.remove("is-arch-returning");
+      ARCH_MOVE.clearHoldBackdrop();
       return;
     }
     const mon = MONUMENTS.find((x) => x.id === ret.id);
     const link = archGrid.querySelector(`.arch-item[data-mon-id="${ret.id}"]`);
     const archWin = link ? link.querySelector(".arch-win") : null;
     if (!mon || !link || !archWin) {
-      document.documentElement.classList.remove("is-arch-returning");
+      ARCH_MOVE.clearHoldBackdrop();
       return;
     }
 
@@ -287,7 +289,21 @@
       wallEl,
       archWin,
       onDone: () => {
-        link.focus({ preventScroll: true });
+        if (!ret.viaKeyboard) {
+          link.classList.add("is-silent-focus");
+          const clearSilent = () => {
+            link.classList.remove("is-silent-focus");
+            link.removeEventListener("blur", clearSilent);
+            window.removeEventListener("keydown", clearSilent, true);
+          };
+          link.addEventListener("blur", clearSilent);
+          window.addEventListener("keydown", clearSilent, true);
+        }
+        try {
+          link.focus({ preventScroll: true, focusVisible: Boolean(ret.viaKeyboard) });
+        } catch (_) {
+          link.focus({ preventScroll: true });
+        }
       },
     });
   }
