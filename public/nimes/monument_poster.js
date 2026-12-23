@@ -54,7 +54,7 @@
   }
 
   function docStemFromPath(path) {
-    const m = String(path || "").match(/assets\/docs\/([A-Za-z0-9_-]+)\./);
+    const m = String(path || "").match(/assets\/docs\/([A-Za-z0-9_-]+?)(?:_w\d+)?\./);
     return m ? m[1] : "";
   }
 

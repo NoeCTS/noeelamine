@@ -38,7 +38,7 @@ window.NIMES_MONUMENTS = [
     ],
     docs: [
       {
-        img: "assets/docs/arenes_1861_baldus.webp",
+        img: "assets/docs/arenes_1861_baldus_w1600.webp",
         year: "1861",
         author: "Édouard Baldus",
         title: "Les Arènes de Nîmes, vue de la façade",
@@ -47,7 +47,7 @@ window.NIMES_MONUMENTS = [
         col: "left"
       },
       {
-        img: "assets/docs/arenes_1804_clerisseau.webp",
+        img: "assets/docs/arenes_1804_clerisseau_w1600.webp",
         year: "1804",
         author: "Charles-Louis Clérisseau",
         title: "Élévation de la porte nord des Arènes",
@@ -56,7 +56,7 @@ window.NIMES_MONUMENTS = [
         col: "right"
       },
       {
-        img: "assets/docs/arenes_1778_bnf.webp",
+        img: "assets/docs/arenes_1778_bnf_w1600.webp",
         year: "1778",
         author: "Auteur inconnu",
         title: "Amphithéâtre de Nîmes levé en 1778, attique et consoles",
@@ -65,7 +65,7 @@ window.NIMES_MONUMENTS = [
         col: "left"
       },
       {
-        img: "assets/docs/arenes_1818_seynes.webp",
+        img: "assets/docs/arenes_1818_seynes_w1600.webp",
         year: "1818",
         author: "Alphonse de Seynes",
         title: "Plan de l’amphithéâtre antique de Nîmes",
@@ -74,7 +74,7 @@ window.NIMES_MONUMENTS = [
         col: "wide"
       },
       {
-        img: "assets/docs/arenes_1819_pl11.webp",
+        img: "assets/docs/arenes_1819_pl11_w1507.webp",
         year: "1819",
         author: "Grangent, Durand et Durant",
         title: "Planche XI, plan composé des soixante travées",
@@ -119,7 +119,7 @@ window.NIMES_MONUMENTS = [
     ],
     docs: [
       {
-        img: "assets/docs/fontaine_1744_mareschal.webp",
+        img: "assets/docs/fontaine_1744_mareschal_w1600.webp",
         year: "1744",
         author: "Jacques-Philippe Mareschal",
         title: "Plan des ouvrages à faire à la fontaine de Nîmes",
@@ -128,7 +128,7 @@ window.NIMES_MONUMENTS = [
         col: "wide"
       },
       {
-        img: "assets/docs/fontaine_1783_robert.webp",
+        img: "assets/docs/fontaine_1783_robert_w1600.webp",
         year: "1783",
         author: "Hubert Robert",
         title: "Intérieur du temple de Diane à Nîmes",
@@ -137,7 +137,7 @@ window.NIMES_MONUMENTS = [
         col: "left"
       },
       {
-        img: "assets/docs/fontaine_1788_clerisseau.webp",
+        img: "assets/docs/fontaine_1788_clerisseau_w1600.webp",
         year: "1788",
         author: "Charles-Louis Clérisseau",
         title: "Le temple de Diane, Antiquités de la France",
@@ -146,7 +146,7 @@ window.NIMES_MONUMENTS = [
         col: "right"
       },
       {
-        img: "assets/docs/fontaine_1819_pl27.webp",
+        img: "assets/docs/fontaine_1819_pl27_w1433.webp",
         year: "1819",
         author: "Grangent, Durand et Durant",
         title: "Planche XXVII, intérieur du temple de Diane en ruine",
@@ -155,7 +155,7 @@ window.NIMES_MONUMENTS = [
         col: "left"
       },
       {
-        img: "assets/docs/fontaine_1856_viollet.webp",
+        img: "assets/docs/fontaine_1856_viollet_w634.webp",
         year: "1856",
         author: "Eugène Viollet-le-Duc",
         title: "Coupe de la voûte du temple de Diane",
@@ -200,7 +200,7 @@ window.NIMES_MONUMENTS = [
     ],
     docs: [
       {
-        img: "assets/docs/magne_1804_clerisseau.webp",
+        img: "assets/docs/magne_1804_clerisseau_w1600.webp",
         year: "1804",
         author: "Charles-Louis Clérisseau",
         title: "La tour Magne en ruine avant restauration",
@@ -209,7 +209,7 @@ window.NIMES_MONUMENTS = [
         col: "left"
       },
       {
-        img: "assets/docs/magne_1819_pl03.webp",
+        img: "assets/docs/magne_1819_pl03_w1457.webp",
         year: "1819",
         author: "Grangent, Durand et Durant",
         title: "Planche III, vue de la tour Magne",
@@ -218,7 +218,7 @@ window.NIMES_MONUMENTS = [
         col: "right"
       },
       {
-        img: "assets/docs/magne_1853_baldus.webp",
+        img: "assets/docs/magne_1853_baldus_w1600.webp",
         year: "1853",
         author: "Édouard Baldus",
         title: "La tour Magne",
@@ -263,7 +263,7 @@ window.NIMES_MONUMENTS = [
     ],
     docs: [
       {
-        img: "assets/docs/carree_1853_baldus.webp",
+        img: "assets/docs/carree_1853_baldus_w1600.webp",
         year: "1853",
         author: "Édouard Baldus",
         title: "La Maison Carrée à Nîmes",
@@ -272,7 +272,7 @@ window.NIMES_MONUMENTS = [
         col: "left"
       },
       {
-        img: "assets/docs/carree_1819_pl21.webp",
+        img: "assets/docs/carree_1819_pl21_w1600.webp",
         year: "1819",
         author: "Grangent, Durand et Durant",
         title: "Planche XXI, vue de la Maison Carrée",
@@ -281,7 +281,7 @@ window.NIMES_MONUMENTS = [
         col: "right"
       },
       {
-        img: "assets/docs/carree_1760_seguier.webp",
+        img: "assets/docs/carree_1760_seguier_w1200.webp",
         year: "1760",
         author: "Jean-François Séguier",
         title: "Reconstitution de l’inscription de la Maison Carrée",
@@ -298,7 +298,7 @@ window.NIMES_MONUMENTS = [
     name: "Porte d’Auguste",
     heroLine1: "porte",
     heroLine2: "d’auguste",
-    img: "assets/3d/porte-auguste.jpg",
+    img: "assets/docs/portes_baldus_w1600.webp",
     is3d: false,
     mediaLabel: "photo ancienne",
     archPos: "46% 50%",
@@ -326,7 +326,7 @@ window.NIMES_MONUMENTS = [
     ],
     docs: [
       {
-        img: "assets/docs/portes_1819_pl06.webp",
+        img: "assets/docs/portes_1819_pl06_w1600.webp",
         year: "1819",
         author: "Grangent, Durand et Durant",
         title: "Planche VI, vue de la porte d’Auguste",
@@ -335,7 +335,7 @@ window.NIMES_MONUMENTS = [
         col: "wide"
       },
       {
-        img: "assets/docs/portes_baldus.webp",
+        img: "assets/docs/portes_baldus_w1600.webp",
         year: "XIXe\u00a0s.",
         author: "Édouard Baldus",
         title: "La porte d’Auguste à Nîmes",
@@ -344,7 +344,7 @@ window.NIMES_MONUMENTS = [
         col: "left"
       },
       {
-        img: "assets/docs/portes_1819_pl07.webp",
+        img: "assets/docs/portes_1819_pl07_w1457.webp",
         year: "1819",
         author: "Grangent, Durand et Durant",
         title: "Planche VII, plan et élévation de la porte d’Auguste",
